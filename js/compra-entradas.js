@@ -1,6 +1,6 @@
-
 // ==========================================
 // IMAXPERIENCE - COMPRA DE ENTRADAS
+// Sistema de selección de funciones
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -21,17 +21,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const tituloResumen = document.getElementById("titulo-resumen");
     const imagenPelicula = document.getElementById("imagen-pelicula");
+
     const duracionPelicula = document.getElementById("duracion-pelicula");
     const clasificacionPelicula = document.getElementById("clasificacion-pelicula");
     const formatoPelicula = document.getElementById("formato-pelicula");
 
-    const resumenPeliculaTitulo = document.getElementById("resumen-pelicula-titulo");
+    const resumenPeliculaTitulo =
+        document.getElementById("resumen-pelicula-titulo");
 
     const fechaFuncion = document.getElementById("fecha-funcion");
     const btnConfirmar = document.getElementById("btn-confirmar-compra");
 
+
     // ======================================
-    // 2. HORARIOS DE EJEMPLO POR SEDE
+    // 2. HORARIOS DISPONIBLES POR SEDE
     // ======================================
 
     const funcionesPorSede = {
@@ -68,8 +71,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     };
 
+
     // ======================================
-    // 3. ESTABLECER FECHA MÍNIMA
+    // 3. CONFIGURAR FECHA MÍNIMA
     // ======================================
 
     const hoy = new Date();
@@ -80,13 +84,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     fechaFuncion.min = fechaLocal;
 
+
     // ======================================
     // 4. RECUPERAR PELÍCULA SELECCIONADA
     // ======================================
 
     let peliculaSeleccionada = null;
 
-    const peliculaGuardada = sessionStorage.getItem("peliculaSeleccionada");
+    const peliculaGuardada =
+        sessionStorage.getItem("peliculaSeleccionada");
 
     if (peliculaGuardada) {
 
@@ -116,6 +122,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 imagenPelicula.alt =
                     peliculaSeleccionada.titulo || "Póster de película";
 
+                imagenPelicula.style.display = "block";
+
             } else {
 
                 imagenPelicula.style.display = "none";
@@ -127,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Error al recuperar la película:", error);
 
             tituloResumen.textContent = "No se pudo cargar la película";
+
             resumenPeliculaTitulo.textContent = "No seleccionada";
 
             imagenPelicula.style.display = "none";
@@ -136,11 +145,13 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
 
         tituloResumen.textContent = "No has seleccionado una película";
+
         resumenPeliculaTitulo.textContent = "No seleccionada";
 
         imagenPelicula.style.display = "none";
 
     }
+
 
     // ======================================
     // 5. MOSTRAR HORARIOS SEGÚN LA SEDE
@@ -156,7 +167,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!horarios) {
 
-            mensajeHorario.textContent = "No hay horarios disponibles.";
+            mensajeHorario.textContent =
+                "No hay horarios disponibles.";
+
             return;
 
         }
@@ -167,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         horarios.forEach((hora, indice) => {
 
             const label = document.createElement("label");
+
             label.classList.add("horario-card");
 
             const radio = document.createElement("input");
@@ -177,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
             radio.id = `horario-${indice}`;
 
             const texto = document.createElement("span");
+
             texto.textContent = hora;
 
             label.appendChild(radio);
@@ -184,10 +199,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             listaHorarios.appendChild(label);
 
-            // Evento para seleccionar horario
             radio.addEventListener("change", () => {
 
                 resumenHorario.textContent = hora;
+
                 mensajeError.textContent = "";
 
             });
@@ -196,8 +211,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     // ======================================
-    // 6. EVENTO PARA SELECCIONAR SEDE
+    // 6. SELECCIONAR SEDE
     // ======================================
 
     listaSedes.addEventListener("change", (event) => {
@@ -216,21 +232,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
+
     // ======================================
-    // 7. EVENTO PARA SELECCIONAR FECHA
+    // 7. SELECCIONAR FECHA
     // ======================================
 
     fechaFuncion.addEventListener("change", () => {
 
         if (fechaFuncion.value) {
 
-            const fecha = new Date(fechaFuncion.value + "T12:00:00");
+            const fecha = new Date(
+                fechaFuncion.value + "T12:00:00"
+            );
 
-            resumenFecha.textContent = fecha.toLocaleDateString("es-PE", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            });
+            resumenFecha.textContent =
+                fecha.toLocaleDateString("es-PE", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
 
         } else {
 
@@ -242,8 +262,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
+
     // ======================================
-    // 8. CONFIRMAR SELECCIÓN
+    // 8. CONFIRMAR SELECCIÓN Y VALIDAR
     // ======================================
 
     btnConfirmar.addEventListener("click", () => {
@@ -258,38 +279,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fechaElegida = fechaFuncion.value;
 
-        // Validar sede
-        if (!sedeElegida) {
 
-            mensajeError.textContent =
-                "Por favor, selecciona una sede.";
+        // VALIDAR PELÍCULA
 
-            return;
-
-        }
-
-        // Validar fecha
-        if (!fechaElegida) {
-
-            mensajeError.textContent =
-                "Por favor, selecciona el día de la función.";
-
-            return;
-
-        }
-
-        // Validar horario
-        if (!horarioElegido) {
-
-            mensajeError.textContent =
-                "Por favor, selecciona un horario.";
-
-            return;
-
-        }
-
-        // Validar película
         if (!peliculaSeleccionada) {
+
+            mensajeError.style.color = "#ff4444";
 
             mensajeError.textContent =
                 "Primero debes seleccionar una película desde la cartelera.";
@@ -298,42 +293,136 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-        // ==================================
-        // 9. GUARDAR INFORMACIÓN DE COMPRA
-        // ==================================
+
+        // VALIDAR SEDE
+
+        if (!sedeElegida) {
+
+            mensajeError.style.color = "#ff4444";
+
+            mensajeError.textContent =
+                "Por favor, selecciona una sede.";
+
+            return;
+
+        }
+
+
+        // VALIDAR FECHA
+
+        if (!fechaElegida) {
+
+            mensajeError.style.color = "#ff4444";
+
+            mensajeError.textContent =
+                "Por favor, selecciona el día de la función.";
+
+            return;
+
+        }
+
+
+        // VALIDAR FECHA PASADA
+
+        if (fechaElegida < fechaLocal) {
+
+            mensajeError.style.color = "#ff4444";
+
+            mensajeError.textContent =
+                "No puedes seleccionar una fecha pasada.";
+
+            return;
+
+        }
+
+
+        // VALIDAR HORARIO
+
+        if (!horarioElegido) {
+
+            mensajeError.style.color = "#ff4444";
+
+            mensajeError.textContent =
+                "Por favor, selecciona un horario.";
+
+            return;
+
+        }
+
+
+        // ======================================
+        // 9. GUARDAR INFORMACIÓN DE LA COMPRA
+        // ======================================
 
         const compraSeleccionada = {
 
             pelicula: peliculaSeleccionada.titulo,
+
             sede: sedeElegida.value,
+
             fecha: fechaElegida,
-            horario: horarioElegido.value
+
+            horario: horarioElegido.value,
+
+            imagen: peliculaSeleccionada.imagen || "",
+
+            duracion: peliculaSeleccionada.duracion || "",
+
+            clasificacion: peliculaSeleccionada.clasificacion || "",
+
+            formato: peliculaSeleccionada.formato || ""
 
         };
 
-        sessionStorage.setItem(
-            "compraSeleccionada",
-            JSON.stringify(compraSeleccionada)
-        );
 
-        // ==================================
+        // GUARDAR EN SESSION STORAGE
+
+        try {
+
+            sessionStorage.setItem(
+                "compraSeleccionada",
+                JSON.stringify(compraSeleccionada)
+            );
+
+        } catch (error) {
+
+            console.error("Error al guardar la compra:", error);
+
+            mensajeError.style.color = "#ff4444";
+
+            mensajeError.textContent =
+                "No se pudo guardar la selección. Inténtalo nuevamente.";
+
+            return;
+
+        }
+
+
+        // ======================================
         // 10. MOSTRAR CONFIRMACIÓN
-        // ==================================
+        // ======================================
 
         mensajeError.style.color = "#00cc66";
 
         mensajeError.textContent =
-            "¡Selección realizada correctamente!";
+            "¡Selección realizada correctamente! Redirigiendo...";
 
-        console.log("Selección de compra:", compraSeleccionada);
-
-        alert(
-            "¡Tu selección está lista!\n\n" +
-            "Película: " + compraSeleccionada.pelicula + "\n" +
-            "Sede: " + compraSeleccionada.sede + "\n" +
-            "Fecha: " + compraSeleccionada.fecha + "\n" +
-            "Horario: " + compraSeleccionada.horario
+        console.log(
+            "Compra guardada:",
+            compraSeleccionada
         );
+
+
+        // ======================================
+        // 11. REDIRIGIR A SELECCIÓN DE BUTACAS
+        // ======================================
+
+        btnConfirmar.disabled = true;
+
+        btnConfirmar.textContent =
+            "Cargando selección de butacas...";
+
+        window.location.href = "seleccion-butacas.html";
 
     });
 
