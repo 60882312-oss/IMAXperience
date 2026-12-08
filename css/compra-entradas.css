@@ -1,0 +1,455 @@
+/* IMAXPERIENCE - COMPRA DE ENTRADAS */
+
+.compra-container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 45px auto;
+    color: #fff;
+}
+
+/* ENCABEZADO PRINCIPAL */
+
+.compra-header {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 38px 20px;
+    margin-bottom: 32px;
+    border-radius: 18px;
+
+    background:
+        radial-gradient(ellipse at top, rgba(229, 9, 20, 0.20), transparent 65%),
+        linear-gradient(135deg, #292522, #171614);
+
+    border: 1px solid rgba(229, 9, 20, 0.25);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+}
+
+.compra-header h1 {
+    color: #ff252f;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 18px rgba(229, 9, 20, 0.25);
+}
+
+.compra-header p {
+    color: #d0cece;
+    font-size: 16px;
+}
+
+/* SECCIONES GENERALES */
+
+.compra-container section:not(.compra-header) {
+    position: relative;
+    background: linear-gradient(145deg, #272522, #1d1c1a);
+    padding: 30px;
+    margin-bottom: 30px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.30);
+    transition: box-shadow 0.3s ease;
+}
+
+.compra-container section:not(.compra-header):hover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+/* TÍTULOS */
+
+.compra-container section h2 {
+    position: relative;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 750;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border: none;
+}
+
+.compra-container section h2::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 55px;
+    height: 4px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #e50914, #ff555d);
+    box-shadow: 0 0 12px rgba(229, 9, 20, 0.5);
+}
+
+/* RESUMEN DE PELÍCULA*/
+
+.pelicula-resumen {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 12px 5px;
+}
+
+.pelicula-resumen img {
+    width: 165px;
+    height: 225px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #e50914;
+    box-shadow: 0 5px 20px rgba(229, 9, 20, 0.20);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pelicula-resumen img:hover {
+    transform: scale(1.04);
+    box-shadow: 0 8px 28px rgba(229, 9, 20, 0.35);
+}
+
+.pelicula-info h3 {
+    font-size: 25px;
+    color: #fff;
+    margin-bottom: 18px;
+    font-weight: 750;
+}
+
+.pelicula-info p {
+    color: #ccc;
+    margin: 12px 0;
+    font-size: 16px;
+}
+
+.pelicula-info strong {
+    color: #ff303a;
+}
+
+/* TARJETAS DE SEDES */
+
+.sedes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.sede-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 23px;
+    background: linear-gradient(135deg, #171614, #22201e);
+    border: 1px solid #45413e;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.sede-card:hover {
+    transform: translateY(-5px);
+    border-color: #e50914;
+    background: linear-gradient(135deg, #29201f, #211b1a);
+    box-shadow: 0 8px 22px rgba(229, 9, 20, 0.13);
+}
+
+.sede-card:has(input:checked) {
+    border: 1px solid #ff303a;
+    background: linear-gradient(135deg, #401b1e, #281819);
+    box-shadow: 0 0 20px rgba(229, 9, 20, 0.20);
+}
+
+.sede-card input {
+    width: 19px;
+    height: 19px;
+    accent-color: #e50914;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.sede-card span {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sede-card strong {
+    color: #fff;
+    font-size: 18px;
+}
+
+.sede-card small {
+    color: #aaa;
+    font-size: 14px;
+}
+
+/* SELECCIÓN DE FECHA */
+
+.seleccion-fecha > p {
+    color: #aaa;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.fecha-contenedor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 350px;
+}
+
+.fecha-contenedor label {
+    color: #ff303a;
+    font-weight: 700;
+}
+
+.fecha-contenedor input {
+    width: 100%;
+    padding: 15px;
+    background: #171614;
+    color: #fff;
+    border: 1px solid #555;
+    border-radius: 10px;
+    font-size: 16px;
+    color-scheme: dark;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.fecha-contenedor input:hover,
+.fecha-contenedor input:focus {
+    border-color: #e50914;
+    outline: none;
+    box-shadow: 0 0 12px rgba(229, 9, 20, 0.18);
+}
+
+/* HORARIOS */
+
+#mensaje-horario {
+    color: #aaa;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.horario-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 18px 12px;
+    background: linear-gradient(135deg, #171614, #24211f);
+    color: #eee;
+    border: 1px solid #45413e;
+    border-radius: 11px;
+    cursor: pointer;
+    font-weight: 650;
+    transition: all 0.3s ease;
+}
+
+.horario-card:hover {
+    transform: translateY(-3px);
+    border-color: #e50914;
+    color: #ff4049;
+    box-shadow: 0 5px 16px rgba(229, 9, 20, 0.12);
+}
+
+.horario-card:has(input:checked) {
+    background: linear-gradient(135deg, #a90811, #e50914);
+    border-color: #ff555d;
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(229, 9, 20, 0.28);
+}
+
+.horario-card input {
+    width: 16px;
+    height: 16px;
+    accent-color: #fff;
+    cursor: pointer;
+}
+
+/* RESUMEN DE COMPRA */
+
+.resumen-compra p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: #ccc;
+    margin: 17px 0;
+    font-size: 16px;
+}
+
+.resumen-compra strong {
+    color: #ff303a;
+}
+
+#btn-confirmar-compra {
+    width: 100%;
+    margin-top: 25px;
+    padding: 17px;
+    background: linear-gradient(135deg, #e50914, #b80710);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(229, 9, 20, 0.22);
+    transition: all 0.3s ease;
+}
+
+#btn-confirmar-compra:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #ff202b, #d30914);
+    box-shadow: 0 9px 25px rgba(229, 9, 20, 0.35);
+}
+
+#btn-confirmar-compra:active {
+    transform: scale(0.98);
+}
+
+#btn-confirmar-compra:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.mensaje-error {
+    color: #ff555d !important;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* VOLVER A CARTELERA */
+
+.volver-cartelera {
+    display: inline-block;
+    margin: 5px 0 35px;
+    color: #00aaff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.volver-cartelera:hover {
+    color: #fff;
+    transform: translateX(-4px);
+}
+
+/* TABLETS */
+
+@media screen and (max-width: 768px) {
+
+    .compra-container {
+        width: 94%;
+        margin: 25px auto;
+    }
+
+    .compra-header h1 {
+        font-size: 29px;
+    }
+
+    .compra-container section:not(.compra-header) {
+        padding: 23px;
+    }
+
+    .horarios-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sedes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pelicula-resumen img {
+        width: 135px;
+        height: 190px;
+    }
+}
+
+/* CELULARES */
+
+@media screen and (max-width: 480px) {
+
+    .compra-container {
+        width: 93%;
+    }
+
+    .compra-header {
+        padding: 28px 15px;
+    }
+
+    .compra-header h1 {
+        font-size: 23px;
+    }
+
+    .compra-header p {
+        font-size: 14px;
+    }
+
+    .compra-container section:not(.compra-header) {
+        padding: 19px;
+        border-radius: 12px;
+    }
+
+    .compra-container section h2 {
+        font-size: 19px;
+    }
+
+    .pelicula-resumen {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .pelicula-resumen img {
+        width: 150px;
+        height: 205px;
+    }
+
+    .pelicula-info h3 {
+        font-size: 21px;
+    }
+
+    .pelicula-info p {
+        font-size: 14px;
+    }
+
+    .sedes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .horarios-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .horario-card {
+        padding: 14px 7px;
+        font-size: 13px;
+    }
+
+    .fecha-contenedor {
+        max-width: 100%;
+    }
+
+    #btn-confirmar-compra {
+        font-size: 14px;
+        padding: 15px;
+    }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}

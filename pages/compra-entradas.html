@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compra de entradas | IMAXperience</title>
+    <link rel="icon" type="image/png"href="https://cdn-icons-png.flaticon.com/512/12941/12941000.png">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/compra-entradas.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header id="navbar"></header>
+
+    <main class="compra-container">
+
+        <!-- ENCABEZADO -->
+        <section class="compra-header">
+            <h1>Compra tus entradas</h1>
+            <p>Selecciona tu sede, fecha y horario para disfrutar tu película favorita.</p>
+        </section>
+
+        <!-- PELÍCULA SELECCIONADA -->
+        <section class="resumen-pelicula">
+
+            <h2>Película seleccionada</h2>
+
+            <div class="pelicula-resumen">
+
+                <img id="imagen-pelicula" src="" alt="Póster de la película">
+
+                <div class="pelicula-info">
+                    <h3 id="titulo-resumen">No has seleccionado una película</h3>
+
+                    <p>
+                        <strong>Duración:</strong>
+                        <span id="duracion-pelicula">--</span>
+                    </p>
+
+                    <p>
+                        <strong>Clasificación:</strong>
+                        <span id="clasificacion-pelicula">--</span>
+                    </p>
+
+                    <p>
+                        <strong>Formato:</strong>
+                        <span id="formato-pelicula">--</span>
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SELECCIÓN DE SEDE -->
+        <section class="seleccion-sede">
+
+            <h2>Selecciona tu sede</h2>
+
+            <div id="lista-sedes" class="sedes-grid">
+
+                <label class="sede-card">
+                    <input type="radio" name="sede" value="Mallplaza Comas">
+
+                    <span>
+                        <strong>Mallplaza Comas</strong>
+                        <small>Comas</small>
+                    </span>
+                </label>
+
+                <label class="sede-card">
+                    <input type="radio" name="sede" value="Plaza Norte">
+
+                    <span>
+                        <strong>Plaza Norte</strong>
+                        <small>Independencia</small>
+                    </span>
+                </label>
+
+                <label class="sede-card">
+                    <input type="radio" name="sede" value="Jockey Plaza">
+
+                    <span>
+                        <strong>Jockey Plaza</strong>
+                        <small>Santiago de Surco</small>
+                    </span>
+                </label>
+
+                <label class="sede-card">
+                    <input type="radio" name="sede" value="San Miguel">
+
+                    <span>
+                        <strong>San Miguel</strong>
+                        <small>San Miguel</small>
+                    </span>
+                </label>
+
+            </div>
+        </section>
+
+        <!-- SELECCIÓN DE FECHA -->
+        <section class="seleccion-fecha">
+
+            <h2>Selecciona el día de la función</h2>
+
+            <p>Elige la fecha en la que deseas disfrutar tu película.</p>
+
+            <div class="fecha-contenedor">
+
+                <label for="fecha-funcion">
+                    Fecha de la función:
+                </label>
+
+                <input type="date" id="fecha-funcion">
+
+            </div>
+        </section>
+
+        <!-- SELECCIÓN DE HORARIO -->
+        <section class="seleccion-horario">
+
+            <h2>Selecciona el horario</h2>
+
+            <p id="mensaje-horario">
+                Primero selecciona una sede para ver sus horarios disponibles.
+            </p>
+
+            <div id="lista-horarios" class="horarios-grid"></div>
+
+        </section>
+
+        <!-- RESUMEN DE COMPRA -->
+        <section class="resumen-compra">
+
+            <h2>Resumen de tu selección</h2>
+
+            <p>
+                <strong>Película:</strong>
+                <span id="resumen-pelicula-titulo">No seleccionada</span>
+            </p>
+
+            <p>
+                <strong>Sede:</strong>
+                <span id="resumen-sede">No seleccionada</span>
+            </p>
+
+            <p>
+                <strong>Fecha:</strong>
+                <span id="resumen-fecha">No seleccionada</span>
+            </p>
+
+            <p>
+                <strong>Horario:</strong>
+                <span id="resumen-horario">No seleccionado</span>
+            </p>
+
+            <p id="mensaje-error" class="mensaje-error"></p>
+
+            <button type="button" id="btn-confirmar-compra">
+                Confirmar selección
+            </button>
+
+        </section>
+
+        <a href="../index.html" class="volver-cartelera">
+            ← Volver a la cartelera
+        </a>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="footer"></footer>
+
+    <!-- SCRIPTS -->
+    <script src="../js/componentes.js"></script>
+    <script src="../js/compra-entradas.js"></script>
+
+</body>
+</html>

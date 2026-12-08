@@ -1,3 +1,4 @@
+
 /* CONFIGURACION GENERAL */
 
 * {
@@ -21,7 +22,6 @@ img {
     max-width: 100%;
 }
 
-
 /* ENCABEZADO */
 
 header {
@@ -37,11 +37,10 @@ header {
     gap: 25px;
 }
 
-
 /* LOGOTIPO */
 
 .logo {
-    color: rgb(253, 16, 16);
+    color: red;
     font-size: 45px;
     font-weight: bold;
     white-space: nowrap;
@@ -59,7 +58,6 @@ header {
     letter-spacing: 1px;
     margin-top: 8px;
 }
-
 
 /* MENU PRINCIPAL */
 
@@ -92,12 +90,13 @@ nav > a:focus-visible {
     outline-offset: 5px;
 }
 
-
 /* MENU DE SEDES */
 
 .menu-sedes {
     position: relative;
 }
+
+/* BOTON PRINCIPAL DE SEDES */
 
 .menu-sedes summary {
     list-style: none;
@@ -111,7 +110,7 @@ nav > a:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 9px;
 
     transition: color 0.3s ease;
 }
@@ -128,12 +127,29 @@ nav > a:focus-visible {
     color: #00aaff;
 }
 
-.ubicacion-icono {
-    font-size: 13px;
+/* ICONO DE UBICACION */
+
+.icono-ubicacion {
+    width: 19px;
+    height: 19px;
+    color: #e50914;
+    flex-shrink: 0;
+
+    transition: transform 0.3s ease,
+                color 0.3s ease;
 }
+
+.menu-sedes summary:hover .icono-ubicacion {
+    color: #ff3843;
+    transform: scale(1.15);
+}
+
+/* FLECHA DEL MENU */
 
 .flecha {
     font-size: 9px;
+    color: #e50914;
+
     transition: transform 0.3s ease;
 }
 
@@ -141,48 +157,112 @@ nav > a:focus-visible {
     transform: rotate(180deg);
 }
 
+/* MENU DESPLEGABLE DE SEDES */
+
 .lista-sedes {
     position: absolute;
-    top: calc(100% + 15px);
+    top: calc(100% + 18px);
     right: 0;
 
-    width: 230px;
+    width: 250px;
 
     background-color: #22211e;
     border: 1px solid #393939;
-    border-radius: 7px;
+    border-radius: 10px;
 
     list-style: none;
-    padding: 6px;
+    padding: 8px;
 
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+
     z-index: 200;
+
+    animation: aparecer-sedes 0.25s ease;
 }
+
+/* ANIMACION DEL MENU */
+
+@keyframes aparecer-sedes {
+
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* ELEMENTOS DE LA LISTA */
 
 .lista-sedes li {
     width: 100%;
+    margin: 3px 0;
 }
 
 .lista-sedes li a {
-    display: block;
-    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 13px 12px;
 
     color: white;
     text-decoration: none;
     font-size: 12px;
     font-weight: bold;
 
-    border-radius: 4px;
+    border-radius: 6px;
 
     transition: background-color 0.3s ease,
-                color 0.3s ease;
+                color 0.3s ease,
+                transform 0.3s ease;
 }
+
+/* PUNTO DE UBICACION DE CADA SEDE */
+
+.punto-sede {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+    background-color: #777;
+
+    flex-shrink: 0;
+
+    transition: background-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+/* EFECTO HOVER */
 
 .lista-sedes li a:hover {
     background-color: #333;
     color: #00aaff;
+    transform: translateX(4px);
 }
 
+.lista-sedes li a:hover .punto-sede {
+    background-color: #00aaff;
+    box-shadow: 0 0 7px #00aaff;
+}
+
+/* SEDE SELECCIONADA */
+
+.lista-sedes li a.sede-activa {
+    background-color: rgba(229, 9, 20, 0.15);
+    color: #ff3843;
+
+    border: 1px solid rgba(229, 9, 20, 0.45);
+}
+
+.lista-sedes li a.sede-activa .punto-sede {
+    background-color: #e50914;
+    box-shadow: 0 0 9px #e50914;
+}
 
 /* CONTENIDO PRINCIPAL */
 
@@ -212,7 +292,6 @@ h2 {
     border-radius: 5px;
 }
 
-
 /* GRID DE PELICULAS */
 
 .peliculas {
@@ -222,7 +301,6 @@ h2 {
 
     gap: 30px 16px;
 }
-
 
 /* TARJETAS */
 
@@ -240,7 +318,6 @@ h2 {
 
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
-
 
 /* POSTER */
 
@@ -268,7 +345,6 @@ h2 {
     transform: scale(1.04);
 }
 
-
 /* DURACION */
 
 .duracion {
@@ -280,7 +356,6 @@ h2 {
     font-size: 10px;
     border-radius: 3px;
 }
-
 
 /* INFORMACION */
 
@@ -316,8 +391,7 @@ h2 {
     text-transform: uppercase;
 }
 
-
-/*ESTADO */
+/* ESTADO*/
 
 .estado {
     background: #f4f0ed;
@@ -328,7 +402,6 @@ h2 {
     border-radius: 3px;
     font-weight: bold;
 }
-
 
 /* PREVENTA */
 
@@ -341,7 +414,6 @@ h2 {
 .preventa h2 {
     margin-bottom: 20px;
 }
-
 
 /* FORMATOS DE CINE */
 
@@ -385,7 +457,6 @@ h2 {
     line-height: 1.6;
 }
 
-
 /* PROMOCIONES */
 
 .seccion-extra {
@@ -399,7 +470,6 @@ h2 {
     font-size: 14px;
     line-height: 1.7;
 }
-
 
 /* PIE DE PAGINA */
 
@@ -468,7 +538,6 @@ footer {
     font-size: 11px;
 }
 
-
 /* RESPONSIVE - TABLETS */
 
 @media (max-width: 900px) {
@@ -490,8 +559,7 @@ footer {
 
 }
 
-
-/*RESPONSIVE - CELULARES*/
+/* RESPONSIVE - CELULARES */
 
 @media (max-width: 650px) {
 
@@ -580,8 +648,7 @@ footer {
 
 }
 
-
-/* RESPONSIVE - CELULARES PEQUEÑOS */
+/* RESPONSIVE - CELULARES PEQUEÑOS*/
 
 @media (max-width: 400px) {
 
@@ -620,8 +687,7 @@ footer {
 
 }
 
-
-/* ACCESIBILIDAD*/
+/*ACCESIBILIDAD */
 
 @media (prefers-reduced-motion: reduce) {
 
