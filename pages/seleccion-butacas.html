@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar Butacas | IMAXperience</title>
+    <link rel="icon" type="image/png"href="https://cdn-icons-png.flaticon.com/512/12941/12941000.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/seleccion-butacas.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header id="navbar"></header>
+
+    <main class="butacas-container">
+
+        <!-- ENCABEZADO -->
+        <section class="butacas-hero">
+
+            <span class="hero-etiqueta">
+                TU EXPERIENCIA IMAXPERIENCE
+            </span>
+
+            <h1>
+                Elige tus <span>butacas</span>
+            </h1>
+
+            <p>
+                Selecciona tus asientos favoritos y prepárate
+                para vivir la película.
+            </p>
+
+        </section>
+
+
+        <!-- INFORMACIÓN DE LA PELÍCULA -->
+        <section class="funcion-card">
+
+            <div class="funcion-poster">
+
+                <img id="poster-pelicula" src=""
+                    alt="Póster de la película">
+
+                <span id="poster-placeholder">IMAX</span>
+
+            </div>
+
+            <div class="funcion-info">
+
+                <span class="funcion-label">
+                    ESTÁS RESERVANDO PARA
+                </span>
+
+                <h2 id="nombre-pelicula">
+                    Película seleccionada
+                </h2>
+
+                <div class="funcion-datos">
+
+                    <span>
+                        <i class="dato-icono">⌖</i>
+                        <b id="dato-sede">Sede pendiente</b>
+                    </span>
+
+                    <span>
+                        <i class="dato-icono">▣</i>
+                        <b id="dato-fecha">Fecha pendiente</b>
+                    </span>
+
+                    <span>
+                        <i class="dato-icono">◷</i>
+                        <b id="dato-horario">Horario pendiente</b>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <a href="compra-entradas.html" class="volver-compra">
+                ← Cambiar función
+            </a>
+
+        </section>
+
+
+        <!-- MAPA DE BUTACAS -->
+        <section class="sala-card">
+
+            <div class="sala-titulo">
+
+                <div>
+
+                    <span class="seccion-kicker">
+                        MAPA DE SALA
+                    </span>
+
+                    <h2>
+                        ¿Dónde te gustaría sentarte?
+                    </h2>
+
+                    <p>
+                        Selecciona una o más butacas disponibles.
+                    </p>
+
+                </div>
+
+                <span class="sala-numero">
+                    SALA 01
+                </span>
+
+            </div>
+
+
+            <!-- PANTALLA DEL CINE -->
+            <div class="pantalla-wrap">
+
+                <div class="pantalla-arco"></div>
+
+                <span class="pantalla-texto">
+                    PANTALLA
+                </span>
+
+                <span class="pantalla-subtexto">
+                    TODAS LAS MIRADAS HACIA AQUÍ
+                </span>
+
+            </div>
+
+
+            <!-- ASIENTOS GENERADOS CON JAVASCRIPT -->
+            <div class="mapa-scroll">
+
+                <div
+                    class="mapa-sala"
+                    id="mapa-sala"
+                    aria-label="Mapa interactivo de butacas">
+                </div>
+
+            </div>
+
+            <p class="mapa-ayuda">
+                ↔ Desliza horizontalmente para ver toda la sala.
+            </p>
+
+
+            <!-- LEYENDA -->
+            <div class="leyenda-butacas">
+
+                <span>
+                    <i class="leyenda-cuadro disponible"></i>
+                    Disponible
+                </span>
+
+                <span>
+                    <i class="leyenda-cuadro ocupada"></i>
+                    Ocupada
+                </span>
+
+                <span>
+                    <i class="leyenda-cuadro seleccionada"></i>
+                    Tu selección
+                </span>
+
+                <span>
+                    <i class="leyenda-cuadro no-disponible"></i>
+                    No disponible
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESUMEN DE SELECCIÓN -->
+        <section class="seleccion-resumen">
+
+            <div class="resumen-cabecera">
+
+                <div>
+
+                    <span class="seccion-kicker">
+                        TU RESERVA
+                    </span>
+
+                    <h2>
+                        Resumen de butacas
+                    </h2>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="btn-limpiar"
+                    class="btn-limpiar"
+                    disabled>
+
+                    Limpiar selección
+
+                </button>
+
+            </div>
+
+
+            <div class="resumen-contenido">
+
+                <!-- BUTACAS ELEGIDAS -->
+                <div class="butacas-elegidas">
+
+                    <span class="resumen-label">
+                        BUTACAS SELECCIONADAS
+                    </span>
+
+                    <div
+                        id="lista-seleccionadas"
+                        class="lista-seleccionadas">
+
+                        <span class="sin-seleccion">
+                            Aún no has elegido butacas.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRECIOS -->
+                <div class="resumen-precio">
+
+                    <div class="precio-linea">
+
+                        <span>
+                            Precio por butaca
+                        </span>
+
+                        <strong id="precio-unitario">
+                            S/ 40.00
+                        </strong>
+
+                    </div>
+
+                    <div class="precio-linea">
+
+                        <span>
+                            Cantidad
+                        </span>
+
+                        <strong id="cantidad-butacas">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="precio-total">
+
+                        <span>
+                            Total
+                        </span>
+
+                        <strong id="total-compra">
+                            S/ 0.00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MENSAJES -->
+            <p
+                id="mensaje-butacas"
+                class="mensaje-butacas"
+                role="status"
+                aria-live="polite">
+            </p>
+
+
+            <!-- CONTINUAR -->
+            <button
+                type="button"
+                id="btn-continuar"
+                class="btn-continuar"
+                disabled>
+
+                <span>Continuar</span>
+
+                <span>→</span>
+
+            </button>
+
+            <p class="nota-demo">
+                * La disponibilidad y los precios son datos
+                demostrativos de este proyecto Front-End.
+            </p>
+
+        </section>
+
+
+        <!-- VOLVER -->
+        <a
+            href="compra-entradas.html"
+            class="volver-cartelera">
+
+            ← Volver a la selección de función
+
+        </a>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer id="footer"></footer>
+
+
+    <!-- COMPONENTES -->
+    <script src="/js/componetes.js"></script>
+    <script src="/js/seleccion-butacas.js"></script>
+
+</body>
+
+</html>
