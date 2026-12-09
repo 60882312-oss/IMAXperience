@@ -1,33 +1,43 @@
+
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
 const nodemailer = require("nodemailer");
 const QRCode = require("qrcode");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// ================================================
-// CONFIGURACIÓN DEL SERVIDOR
-// ================================================
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 // ================================================
-// CONFIGURACIÓN DEL CORREO
+// CONFIGURACIÓN DE ETHEREAL EMAIL
 // ================================================
 
-const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-    }
-});
+let transporter;
+
+async function configurarCorreo() {
+    const cuentaPrueba = await nodemailer.createTestAccount();
+
+    transporter = nodemailer.createTransport({
+        host: cuentaPrueba.smtp.host,
+        port: cuentaPrueba.smtp.port,
+        secure: cuentaPrueba.smtp.secure,
+        auth: {
+            user: cuentaPrueba.user,
+            pass: cuentaPrueba.pass
+        }
+    });
+
+    console.log("------------------------------------");
+    console.log(" ETHEREAL EMAIL CONFIGURADO");
+    console.log("------------------------------------");
+    console.log("Usuario de prueba:", cuentaPrueba.user);
+    console.log("Los correos serán simulados.");
+}
 
 // ================================================
 // RUTA PRINCIPAL
@@ -44,7 +54,6 @@ app.get("/", (req, res) => {
 // ================================================
 
 app.post("/api/reservas", async (req, res) => {
-
     try {
         const {
             nombre,
@@ -60,7 +69,7 @@ app.post("/api/reservas", async (req, res) => {
             total
         } = req.body;
 
-        // Validar datos obligatorios
+        // VALIDAR DATOS OBLIGATORIOS
 
         if (
             !nombre ||
@@ -79,11 +88,15 @@ app.post("/api/reservas", async (req, res) => {
             });
         }
 
+        // VALIDAR CORREO
+
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
             return res.status(400).json({
                 error: "El correo electrónico no es válido."
             });
         }
+
+        // VALIDAR CELULAR
 
         if (!/^[0-9]{9}$/.test(telefono)) {
             return res.status(400).json({
@@ -91,36 +104,55 @@ app.post("/api/reservas", async (req, res) => {
             });
         }
 
+        // VALIDAR DNI
+
         if (!/^[0-9]{8}$/.test(dni)) {
             return res.status(400).json({
                 error: "El DNI debe tener 8 dígitos."
             });
         }
 
-        // Generar código único
+        // VALIDAR TOTAL
+
+        const totalNumerico = Number(total);
+
+        if (!Number.isFinite(totalNumerico) || totalNumerico < 0) {
+            return res.status(400).json({
+                error: "El total de la reserva no es válido."
+            });
+        }
+
+        // ============================================
+        // GENERAR CÓDIGO ÚNICO
+        // ============================================
 
         const codigo = "IMAX-" +
-            require("crypto").randomUUID()
+            crypto.randomUUID()
                 .replace(/-/g, "")
                 .substring(0, 12)
                 .toUpperCase();
 
-        // Crear contenido del QR
+        // ============================================
+        // CONTENIDO DEL CÓDIGO QR
+        // ============================================
 
         const contenidoQR = [
             "IMAXPERIENCE",
             `Reserva: ${codigo}`,
             `Comprador: ${nombre}`,
+            `Correo: ${correo}`,
             `Pelicula: ${pelicula}`,
             `Sede: ${sede}`,
             `Fecha: ${fecha}`,
             `Horario: ${horario}`,
             `Butacas: ${butacas.join(", ")}`,
             `Cantidad: ${butacas.length}`,
-            `Total: S/ ${Number(total).toFixed(2)}`
+            `Total: S/ ${totalNumerico.toFixed(2)}`
         ].join("\n");
 
-        // Generar QR en memoria
+        // ============================================
+        // GENERAR IMAGEN QR
+        // ============================================
 
         const imagenQR = await QRCode.toBuffer(contenidoQR, {
             width: 400,
@@ -128,20 +160,14 @@ app.post("/api/reservas", async (req, res) => {
             errorCorrectionLevel: "H"
         });
 
-        // Preparar correo
+        // ============================================
+        // ENVIAR CORREO DE PRUEBA
+        // ============================================
 
-        const destinatarios = [correo];
-
-        if (process.env.ADMIN_EMAIL) {
-            destinatarios.push(process.env.ADMIN_EMAIL);
-        }
-
-        // Enviar entrada
-
-        await transporter.sendMail({
-            from: `"IMAXperience" <${process.env.SMTP_USER}>`,
+        const info = await transporter.sendMail({
+            from: '"IMAXperience" <reservas@imaxperience.com>',
             to: correo,
-            cc: process.env.ADMIN_EMAIL || undefined,
+
             subject: `Tu entrada digital IMAXperience - ${codigo}`,
 
             text: `
@@ -149,38 +175,67 @@ app.post("/api/reservas", async (req, res) => {
 
 Código de reserva: ${codigo}
 
+Comprador: ${nombre}
+Correo: ${correo}
+Teléfono: ${telefono}
+DNI: ${dni}
+
 Película: ${pelicula}
 Sede: ${sede}
 Fecha: ${fecha}
 Horario: ${horario}
+
 Butacas: ${butacas.join(", ")}
 Cantidad: ${butacas.length}
-Total: S/ ${Number(total).toFixed(2)}
+
+Total: S/ ${totalNumerico.toFixed(2)}
 
 Adjuntamos tu código QR de entrada.
+
+¡Gracias por elegir IMAXperience!
             `,
 
-            attachments: [{
-                filename: `${codigo}.png`,
-                content: imagenQR,
-                contentType: "image/png"
-            }]
+            attachments: [
+                {
+                    filename: `${codigo}.png`,
+                    content: imagenQR,
+                    contentType: "image/png"
+                }
+            ]
         });
 
-        // Respuesta al frontend
+        // ============================================
+        // MOSTRAR ENLACE DE VISTA PREVIA
+        // ============================================
+
+        const enlaceCorreo = nodemailer.getTestMessageUrl(info);
+
+        console.log("------------------------------------");
+        console.log(" RESERVA GENERADA CORRECTAMENTE");
+        console.log("------------------------------------");
+        console.log("Código:", codigo);
+        console.log("Destinatario de prueba:", correo);
+        console.log("Vista previa del correo:");
+        console.log(enlaceCorreo);
+        console.log("------------------------------------");
+
+        // ============================================
+        // RESPUESTA AL FRONTEND
+        // ============================================
 
         return res.status(200).json({
             exitoso: true,
-            mensaje: "Entrada enviada correctamente.",
-            codigo: codigo
+            mensaje: "Entrada de prueba generada correctamente.",
+            codigo: codigo,
+            vistaPrevia: enlaceCorreo
         });
 
     } catch (error) {
-
         console.error("Error en la reserva:", error);
 
         return res.status(500).json({
-            error: "No se pudo generar o enviar la entrada."
+            error: "No se pudo generar o enviar la entrada.",
+            detalle: error.message
         });
     }
 });
@@ -189,9 +244,20 @@ Adjuntamos tu código QR de entrada.
 // INICIAR SERVIDOR
 // ================================================
 
-app.listen(PORT, () => {
-    console.log("------------------------------------");
-    console.log(" IMAXPERIENCE - BACKEND");
-    console.log("------------------------------------");
-    console.log(`Servidor activo en http://localhost:${PORT}`);
-});
+async function iniciarServidor() {
+    try {
+        await configurarCorreo();
+
+        app.listen(PORT, () => {
+            console.log("------------------------------------");
+            console.log(" IMAXPERIENCE - BACKEND");
+            console.log("------------------------------------");
+            console.log(`Servidor activo en http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("No se pudo iniciar el servidor:", error);
+    }
+}
+
+iniciarServidor();

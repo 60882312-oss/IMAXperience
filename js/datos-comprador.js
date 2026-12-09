@@ -1,7 +1,7 @@
 
 // ================================================
 // IMAXPERIENCE - DATOS DEL COMPRADOR
-// Envío al backend y generación del código QR
+// Conexión con backend, envío de reserva y QR
 // ================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,6 +13,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const mensajeFormulario = document.getElementById("mensaje-formulario");
     const botonFinalizar = document.getElementById("btn-finalizar");
     const codigoVisible = document.getElementById("codigo-visible");
+
+    // ============================================
+    // COMPROBAR ELEMENTOS HTML
+    // ============================================
+
+    if (
+        !formulario ||
+        !contenedorQR ||
+        !mensajeFormulario ||
+        !botonFinalizar ||
+        !codigoVisible
+    ) {
+        console.error("No se encontraron todos los elementos del formulario.");
+        return;
+    }
 
     // ============================================
     // RECUPERAR DATOS DE LA COMPRA
@@ -70,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : "Fecha no especificada";
 
     // ============================================
-    // GENERAR Y MOSTRAR QR
+    // MOSTRAR CÓDIGO QR
     // ============================================
 
     function mostrarQR(codigo, datos) {
@@ -78,8 +93,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof QRCode === "undefined") {
 
             contenedorQR.textContent =
-                "La reserva fue enviada, pero no se pudo mostrar el QR.";
+                "La reserva se procesó, pero no se pudo mostrar el QR.";
 
+            console.error("La librería QRCode no está cargada.");
             return;
         }
 
@@ -109,6 +125,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ============================================
+    // MOSTRAR ENLACE DE ETHEREAL
+    // ============================================
+
+    function mostrarEnlaceCorreo(enlace) {
+
+        if (!enlace) return;
+
+        const contenedorEnlace = document.createElement("p");
+
+        contenedorEnlace.style.marginTop = "12px";
+
+        const link = document.createElement("a");
+
+        link.href = enlace;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Ver correo de prueba en Ethereal";
+
+        link.style.color = "#d71920";
+        link.style.fontWeight = "bold";
+
+        contenedorEnlace.appendChild(link);
+
+        mensajeFormulario.appendChild(document.createElement("br"));
+        mensajeFormulario.appendChild(contenedorEnlace);
+    }
+
+    // ============================================
     // ENVIAR RESERVA AL BACKEND
     // ============================================
 
@@ -119,6 +163,21 @@ document.addEventListener("DOMContentLoaded", () => {
         mensajeFormulario.textContent = "";
 
         if (!formulario.reportValidity()) return;
+
+        // Comprobar que exista una fecha
+
+        if (!fecha) {
+
+            mensajeFormulario.textContent =
+                "No se encontró la fecha de la función. Regresa y selecciona una fecha.";
+
+            mensajeFormulario.style.color = "red";
+            return;
+        }
+
+        // ========================================
+        // RECOPILAR DATOS DEL COMPRADOR
+        // ========================================
 
         const datos = {
 
@@ -139,42 +198,65 @@ document.addEventListener("DOMContentLoaded", () => {
             total
         };
 
-        // Validar celular
+        // ========================================
+        // VALIDACIONES
+        // ========================================
 
         if (!/^[0-9]{9}$/.test(datos.telefono)) {
 
             mensajeFormulario.textContent =
                 "El celular debe tener exactamente 9 dígitos.";
 
+            mensajeFormulario.style.color = "red";
             return;
         }
-
-        // Validar DNI
 
         if (!/^[0-9]{8}$/.test(datos.dni)) {
 
             mensajeFormulario.textContent =
                 "El DNI debe tener exactamente 8 dígitos.";
 
+            mensajeFormulario.style.color = "red";
             return;
         }
-
-        // Validar correo
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
 
             mensajeFormulario.textContent =
                 "Ingresa un correo electrónico válido.";
 
+            mensajeFormulario.style.color = "red";
             return;
         }
+
+        if (!Number.isFinite(total) || total < 0) {
+
+            mensajeFormulario.textContent =
+                "El total de la reserva no es válido.";
+
+            mensajeFormulario.style.color = "red";
+            return;
+        }
+
+        // ========================================
+        // ESTADO DE ENVÍO
+        // ========================================
 
         botonFinalizar.disabled = true;
         botonFinalizar.textContent = "Enviando reserva...";
 
+        mensajeFormulario.style.color = "#ffffff";
+        mensajeFormulario.textContent =
+            "Estamos procesando tu reserva. Espera un momento...";
+
         try {
 
-            // Enviar información al servidor
+            // ====================================
+            // CONECTAR CON EL BACKEND
+            // ====================================
+
+            console.log("Enviando reserva al servidor...");
+            console.log("Datos de la reserva:", datos);
 
             const respuesta = await fetch(API_URL, {
 
@@ -188,40 +270,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
             });
 
-            const resultado = await respuesta.json().catch(() => ({}));
+            // Leer respuesta del servidor
+
+            const resultado = await respuesta.json();
+
+            console.log("Respuesta del servidor:", resultado);
+
+            // ====================================
+            // COMPROBAR ERRORES DEL SERVIDOR
+            // ====================================
 
             if (!respuesta.ok) {
 
+                const detalle = resultado.detalle
+                    ? ` Detalle: ${resultado.detalle}`
+                    : "";
+
                 throw new Error(
-                    resultado.error || "No se pudo procesar la reserva."
+                    (resultado.error || "No se pudo procesar la reserva.") +
+                    detalle
                 );
             }
 
-            const codigo = resultado.codigo;
-
-            if (!codigo) {
+            if (!resultado.exitoso || !resultado.codigo) {
 
                 throw new Error(
-                    "El servidor no devolvió el código de reserva."
+                    "El servidor no devolvió una confirmación válida."
                 );
             }
 
-            // Guardar reserva en sesión
+            // ====================================
+            // GUARDAR RESERVA EN SESSION STORAGE
+            // ====================================
 
             const reserva = {
 
-                codigo,
+                codigo: resultado.codigo,
+
                 nombre: datos.nombre,
                 correo: datos.correo,
+
                 pelicula,
                 sede,
                 fecha,
                 horario,
+
                 butacas,
                 cantidad,
                 total,
 
                 fechaGeneracion: new Date().toISOString()
+
             };
 
             sessionStorage.setItem(
@@ -229,28 +328,51 @@ document.addEventListener("DOMContentLoaded", () => {
                 JSON.stringify(reserva)
             );
 
-            // Mostrar QR y código
+            // ====================================
+            // MOSTRAR QR Y CÓDIGO
+            // ====================================
 
-            mostrarQR(codigo, datos);
+            mostrarQR(resultado.codigo, datos);
 
             codigoVisible.textContent =
-                `Código de reserva: ${codigo}`;
+                `Código de reserva: ${resultado.codigo}`;
+
+            // ====================================
+            // MENSAJE DE ÉXITO
+            // ====================================
 
             mensajeFormulario.textContent =
-                "¡Reserva procesada! Tu entrada QR fue enviada al correo.";
+                "¡Reserva procesada correctamente!";
 
             mensajeFormulario.style.color = "green";
 
-            botonFinalizar.textContent = "Entrada enviada";
+            // Mostrar enlace para revisar el correo
+
+            mostrarEnlaceCorreo(resultado.vistaPrevia);
+
+            botonFinalizar.textContent = "Entrada generada";
+
+            console.log("Reserva completada correctamente.");
 
         } catch (error) {
 
+            // ====================================
+            // MOSTRAR ERROR REAL
+            // ====================================
+
             console.error("Error al enviar la reserva:", error);
 
-            mensajeFormulario.textContent =
-                error.message === "Failed to fetch"
-                    ? "No se pudo conectar con el servidor. Comprueba que node server.js siga ejecutándose."
-                    : error.message;
+            if (error.message === "Failed to fetch") {
+
+                mensajeFormulario.textContent =
+                    "No se pudo conectar con el servidor. Comprueba que node server.js siga ejecutándose.";
+
+            } else {
+
+                mensajeFormulario.textContent =
+                    error.message;
+
+            }
 
             mensajeFormulario.style.color = "red";
 
