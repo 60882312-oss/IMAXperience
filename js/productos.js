@@ -12,6 +12,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const MAX_PRODUCTOS = 10;
 
+    // Dirección del backend (server.js).
+
+    const API_URL = "http://localhost:3000";
+
     const sedes = [
         "Mallplaza Comas",
         "Plaza Norte",
@@ -23,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let productoActual = null;
     let cantidadSeleccionada = 1;
     let sedeSeleccionada = "";
+    let enviandoPedido = false;
 
     // Si la persona prefiere menos movimiento, se omiten las animaciones.
 
@@ -898,6 +903,368 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ======================================
+    // DATOS DEL COMPRADOR Y COMPROBANTE
+    // ======================================
+
+    function renderizarFormularioPedido() {
+
+        const resumen = carrito.map(producto => `
+
+            <li>
+                <span>${escaparHTML(producto.nombre)}</span>
+                <span>× ${producto.cantidad}</span>
+            </li>
+
+        `).join("");
+
+        contenidoModal.innerHTML = `
+
+            <div class="modal-etiqueta">
+                IMAXPERIENCE FOOD
+            </div>
+
+            <h2 class="modal-titulo">
+                Datos del comprador
+            </h2>
+
+            <p class="modal-descripcion">
+                Sede: <strong>${escaparHTML(sedeSeleccionada)}</strong>
+                <br>
+                Te enviaremos tu comprobante con código QR
+                al correo que ingreses.
+            </p>
+
+            <ul class="pedido-resumen">
+                ${resumen}
+            </ul>
+
+            <form id="form-pedido" novalidate>
+
+                <label class="modal-campo" for="pedido-nombre">
+                    NOMBRE COMPLETO
+                </label>
+
+                <input
+                    class="modal-select"
+                    id="pedido-nombre"
+                    name="nombre"
+                    type="text"
+                    autocomplete="name"
+                    maxlength="100"
+                    placeholder="Ej. Juan Pérez"
+                >
+
+                <label class="modal-campo" for="pedido-correo">
+                    CORREO ELECTRÓNICO
+                </label>
+
+                <input
+                    class="modal-select"
+                    id="pedido-correo"
+                    name="correo"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="correo@ejemplo.com"
+                >
+
+                <label class="modal-campo" for="pedido-telefono">
+                    CELULAR
+                </label>
+
+                <input
+                    class="modal-select"
+                    id="pedido-telefono"
+                    name="telefono"
+                    type="tel"
+                    inputmode="numeric"
+                    autocomplete="tel"
+                    maxlength="9"
+                    placeholder="9 dígitos"
+                >
+
+                <label class="modal-campo" for="pedido-dni">
+                    DNI
+                </label>
+
+                <input
+                    class="modal-select"
+                    id="pedido-dni"
+                    name="dni"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="8"
+                    placeholder="8 dígitos"
+                >
+
+                <p
+                    class="pedido-error"
+                    id="pedido-error"
+                    role="alert"
+                ></p>
+
+                <button
+                    class="boton-principal"
+                    type="submit"
+                    id="enviar-pedido"
+                >
+                    CONFIRMAR PEDIDO
+                </button>
+
+                <button
+                    class="boton-vaciar boton-secundario"
+                    type="button"
+                    id="volver-carrito"
+                >
+                    VOLVER AL CARRITO
+                </button>
+
+            </form>
+
+        `;
+
+    }
+
+
+    function renderizarConfirmacion(resultado, correo) {
+
+        // Solo se usa el enlace si viene del servidor y es seguro (https).
+
+        const enlace = (
+            typeof resultado.vistaPrevia === "string" &&
+            resultado.vistaPrevia.startsWith("https://")
+        )
+            ? resultado.vistaPrevia
+            : "";
+
+        contenidoModal.innerHTML = `
+
+            <div class="modal-etiqueta">
+                IMAXPERIENCE FOOD
+            </div>
+
+            <div class="pedido-exito">
+
+                <div class="pedido-exito-icono">✓</div>
+
+                <h2 class="modal-titulo">
+                    ¡Pedido confirmado!
+                </h2>
+
+                <p class="modal-descripcion">
+                    Enviamos tu comprobante con código QR a
+                    <strong>${escaparHTML(correo)}</strong>.
+                </p>
+
+                <span class="pedido-codigo">
+                    ${escaparHTML(resultado.codigo)}
+                </span>
+
+            </div>
+
+            ${enlace ? `
+
+                <a
+                    class="boton-principal boton-enlace"
+                    href="${escaparHTML(enlace)}"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    VER MI COMPROBANTE
+                </a>
+
+            ` : ""}
+
+            <button
+                class="boton-vaciar boton-secundario"
+                type="button"
+                id="cerrar-confirmacion"
+            >
+                CERRAR
+            </button>
+
+        `;
+
+    }
+
+
+    // Los campos de celular y DNI solo aceptan números.
+
+    contenidoModal.addEventListener("input", evento => {
+
+        const campo = evento.target;
+
+        if (campo.name === "telefono" || campo.name === "dni") {
+
+            campo.value = campo.value.replace(/\D/g, "");
+
+        }
+
+        if (campo.classList && campo.classList.contains("error")) {
+
+            campo.classList.remove("error");
+
+        }
+
+    });
+
+
+    // Enviar el pedido al backend.
+
+    contenidoModal.addEventListener("submit", async evento => {
+
+        if (evento.target.id !== "form-pedido") {
+            return;
+        }
+
+        evento.preventDefault();
+
+        if (enviandoPedido) {
+            return;
+        }
+
+        const formulario = evento.target;
+
+        const campos = formulario.elements;
+
+        const errorPedido = formulario.querySelector("#pedido-error");
+
+        const botonEnviar = formulario.querySelector("#enviar-pedido");
+
+        const datos = {
+            nombre: campos.nombre.value.trim(),
+            correo: campos.correo.value.trim(),
+            telefono: campos.telefono.value.trim(),
+            dni: campos.dni.value.trim()
+        };
+
+        const mostrarError = (mensaje, campo) => {
+
+            errorPedido.textContent = mensaje;
+
+            reiniciarAnimacion(campo, "error");
+
+            campo.focus();
+
+        };
+
+        // Validaciones (el servidor vuelve a validar todo).
+
+        if (datos.nombre.length < 3) {
+
+            mostrarError("Ingresa tu nombre completo.", campos.nombre);
+
+            return;
+
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
+
+            mostrarError(
+                "Ingresa un correo electrónico válido.",
+                campos.correo
+            );
+
+            return;
+
+        }
+
+        if (!/^[0-9]{9}$/.test(datos.telefono)) {
+
+            mostrarError(
+                "El celular debe tener 9 dígitos.",
+                campos.telefono
+            );
+
+            return;
+
+        }
+
+        if (!/^[0-9]{8}$/.test(datos.dni)) {
+
+            mostrarError("El DNI debe tener 8 dígitos.", campos.dni);
+
+            return;
+
+        }
+
+        enviandoPedido = true;
+
+        botonEnviar.disabled = true;
+
+        botonEnviar.textContent = "ENVIANDO...";
+
+        errorPedido.textContent = "";
+
+        try {
+
+            const respuesta = await fetch(API_URL + "/api/pedidos", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    ...datos,
+
+                    sede: sedeSeleccionada,
+
+                    productos: carrito.map(producto => ({
+                        nombre: producto.nombre,
+                        tipo: producto.tipo,
+                        cantidad: producto.cantidad
+                    }))
+
+                })
+
+            });
+
+            const resultado = await respuesta.json().catch(() => ({}));
+
+            if (!respuesta.ok || !resultado.exitoso) {
+
+                throw new Error(
+                    resultado.error ||
+                    "No se pudo generar tu comprobante."
+                );
+
+            }
+
+            // Pedido listo: se vacía el carrito.
+
+            carrito = [];
+
+            sedeSeleccionada = "";
+
+            actualizarContador();
+
+            renderizarConfirmacion(resultado, datos.correo);
+
+        } catch (error) {
+
+            // Un TypeError significa que no hubo conexión con el servidor.
+
+            errorPedido.textContent = (error instanceof TypeError)
+                ? "No se pudo conectar con el servidor. " +
+                  "Verifica que el backend esté encendido."
+                : error.message;
+
+            botonEnviar.disabled = false;
+
+            botonEnviar.textContent = "CONFIRMAR PEDIDO";
+
+        } finally {
+
+            enviandoPedido = false;
+
+        }
+
+    });
+
+
+    // ======================================
     // EVENTOS DE LOS BOTONES DEL MODAL
     // ======================================
 
@@ -1012,17 +1379,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        // Continuar compra.
+        // Continuar compra: pedir los datos del comprador.
 
         if (evento.target.closest("#continuar-compra")) {
 
-            alert(
-                "¡Tu pedido está listo para continuar!\n\n" +
-                "Sede: " + sedeSeleccionada + "\n" +
-                "Productos: " + obtenerTotalCarrito() + "\n\n" +
-                "En el siguiente paso implementaremos " +
-                "los datos del cliente y el código QR."
-            );
+            renderizarFormularioPedido();
+
+            return;
+
+        }
+
+
+        // Volver del formulario al carrito.
+
+        if (evento.target.closest("#volver-carrito")) {
+
+            renderizarCarrito();
+
+            return;
+
+        }
+
+
+        // Cerrar la confirmación del pedido.
+
+        if (evento.target.closest("#cerrar-confirmacion")) {
+
+            cerrarModal();
 
         }
 
