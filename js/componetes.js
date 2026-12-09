@@ -14,9 +14,16 @@ async function cargarComponente(id, archivo) {
 
         const contenido = await respuesta.text();
 
-        document.getElementById(id).innerHTML = contenido;
+        const destino = document.getElementById(id);
+
+        if (!destino) {
+            throw new Error("No existe el contenedor: " + id);
+        }
+
+        destino.innerHTML = contenido;
 
         // Si se carga el navbar, activar el menu de sedes
+        // (si el navbar no tiene menu de sedes, no hace nada)
         if (id === "navbar") {
             configurarSedes();
         }
@@ -39,6 +46,11 @@ function configurarSedes() {
     const nombreSede = document.getElementById("nombre-sede");
     const enlacesSedes = document.querySelectorAll("[data-sede]");
     const menuSedes = document.querySelector(".sedes-dropdown");
+
+    // El navbar simple no tiene menu de sedes: no hay nada que configurar
+    if (!nombreSede || !menuSedes) {
+        return;
+    }
 
     // Recuperar sede guardada
     const sedeGuardada = localStorage.getItem("sedeSeleccionada");
@@ -107,6 +119,17 @@ function configurarSedes() {
 // CARGAR NAVBAR Y FOOTER
 // =====================================
 
-cargarComponente("navbar", "/components/navbar.html");
+// Las paginas que quieran el menu corto (por ejemplo alimentos y
+// bebidas) ponen en su etiqueta body:  <body data-navbar="simple">
+
+const usarNavbarSimple =
+    document.body && document.body.dataset.navbar === "simple";
+
+cargarComponente(
+    "navbar",
+    usarNavbarSimple
+        ? "/components/navbar-simple.html"
+        : "/components/navbar.html"
+);
 
 cargarComponente("footer", "/components/footer.html");
