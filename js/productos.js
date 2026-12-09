@@ -24,6 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let cantidadSeleccionada = 1;
     let sedeSeleccionada = "";
 
+    // Si la persona prefiere menos movimiento, se omiten las animaciones.
+
+    const reducirMovimiento = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     // ======================================
     // ELEMENTOS HTML
     // ======================================
@@ -73,6 +79,17 @@ document.addEventListener("DOMContentLoaded", () => {
         ".carrito-contador"
     );
 
+    // Mensaje emergente (toast)
+
+    const toast = document.createElement("div");
+
+    toast.className = "toast-carrito";
+    toast.setAttribute("role", "status");
+
+    document.body.appendChild(toast);
+
+    let temporizadorToast;
+
 
     // ======================================
     // FUNCIONES AUXILIARES
@@ -115,7 +132,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function actualizarContador() {
 
-        contadorCarrito.textContent = obtenerTotalCarrito();
+        const total = obtenerTotalCarrito();
+
+        contadorCarrito.textContent = total;
+
+        // Onda suave mientras el carrito tenga productos.
+
+        botonCarrito.classList.toggle("con-productos", total > 0);
 
     }
 
@@ -131,6 +154,128 @@ document.addEventListener("DOMContentLoaded", () => {
                 </option>
             `).join("")}
         `;
+
+    }
+
+
+    // ======================================
+    // ANIMACIONES
+    // ======================================
+
+    // Reinicia una animación CSS aunque ya se haya ejecutado antes.
+
+    function reiniciarAnimacion(elemento, clase) {
+
+        if (!elemento) {
+            return;
+        }
+
+        elemento.classList.remove(clase);
+
+        // Fuerza al navegador a recalcular el estilo.
+        void elemento.offsetWidth;
+
+        elemento.classList.add(clase);
+
+    }
+
+
+    function mostrarToast(mensaje) {
+
+        toast.textContent = mensaje;
+
+        toast.classList.add("mostrar");
+
+        clearTimeout(temporizadorToast);
+
+        temporizadorToast = setTimeout(() => {
+            toast.classList.remove("mostrar");
+        }, 2600);
+
+    }
+
+
+    function animarCarrito() {
+
+        if (reducirMovimiento) {
+            return;
+        }
+
+        reiniciarAnimacion(botonCarrito, "rebote");
+        reiniciarAnimacion(contadorCarrito, "pulso");
+
+    }
+
+
+    // La imagen del producto "vuela" hasta el botón del carrito.
+
+    function volarAlCarrito(origen, src, alTerminar) {
+
+        if (reducirMovimiento || !origen || !botonCarrito.animate) {
+
+            alTerminar();
+
+            return;
+
+        }
+
+        const destino = botonCarrito.getBoundingClientRect();
+
+        const volador = document.createElement("img");
+
+        volador.src = src;
+        volador.alt = "";
+        volador.className = "producto-volador";
+
+        volador.style.left = origen.left + "px";
+        volador.style.top = origen.top + "px";
+        volador.style.width = origen.width + "px";
+        volador.style.height = origen.height + "px";
+
+        document.body.appendChild(volador);
+
+        const dx =
+            (destino.left + destino.width / 2) -
+            (origen.left + origen.width / 2);
+
+        const dy =
+            (destino.top + destino.height / 2) -
+            (origen.top + origen.height / 2);
+
+        const animacion = volador.animate([
+
+            {
+                transform: "translate(0, 0) scale(1)",
+                opacity: 1
+            },
+
+            {
+                transform:
+                    `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(0.55)`,
+                opacity: 1,
+                offset: 0.5
+            },
+
+            {
+                transform: `translate(${dx}px, ${dy}px) scale(0.1)`,
+                opacity: 0.4
+            }
+
+        ], {
+
+            duration: 750,
+            easing: "cubic-bezier(0.45, 0.05, 0.55, 0.95)",
+            fill: "forwards"
+
+        });
+
+        animacion.onfinish = () => {
+
+            volador.remove();
+
+            alTerminar();
+
+        };
 
     }
 
@@ -401,6 +546,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             sedeSeleccionada = evento.target.value;
 
+            evento.target.classList.remove("error");
+
         }
 
     });
@@ -422,7 +569,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!sedeSeleccionada) {
 
-            alert(
+            // El selector se sacude y se avisa con el mensaje emergente.
+
+            if (selector) {
+
+                reiniciarAnimacion(selector, "error");
+
+                selector.focus();
+
+            }
+
+            mostrarToast(
                 "Por favor, selecciona una sede antes de continuar."
             );
 
@@ -434,13 +591,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (total + cantidadSeleccionada > MAX_PRODUCTOS) {
 
-            alert(
+            mostrarToast(
                 "Solo puedes comprar un máximo de 10 unidades."
             );
 
             return;
 
         }
+
+        // Datos para la animación (antes de cerrar la ventana).
+
+        const imagenModal = contenidoModal.querySelector(
+            ".modal-imagen"
+        );
+
+        const origen = imagenModal
+            ? imagenModal.getBoundingClientRect()
+            : null;
+
+        const srcAgregado = productoActual.imagen;
+
+        const nombreAgregado = productoActual.nombre;
+
+        const cantidadAgregada = cantidadSeleccionada;
 
         const productoExistente = obtenerProducto(
             productoActual.id
@@ -466,7 +639,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         cerrarModal();
 
-        alert("¡Producto agregado al carrito correctamente!");
+        volarAlCarrito(origen, srcAgregado, () => {
+
+            animarCarrito();
+
+            mostrarToast(
+                cantidadAgregada + " × " + nombreAgregado +
+                " agregado al carrito"
+            );
+
+        });
 
     }
 
@@ -487,7 +669,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (obtenerTotalCarrito() >= MAX_PRODUCTOS) {
 
-                alert(
+                mostrarToast(
                     "Has alcanzado el límite de 10 unidades."
                 );
 
@@ -540,7 +722,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // MOSTRAR CARRITO
     // ======================================
 
-    function renderizarCarrito() {
+    function renderizarCarrito(animarEntrada = false) {
 
         let contenido = `
 
@@ -584,15 +766,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     </strong>
                 </p>
 
-                <div class="carrito-lista">
+                <div class="carrito-lista ${animarEntrada ? "animar" : ""}">
 
             `;
 
-            carrito.forEach(producto => {
+            carrito.forEach((producto, indice) => {
 
                 contenido += `
 
-                    <div class="carrito-item">
+                    <div class="carrito-item" style="--i: ${indice}">
 
                         <img
                             src="${escaparHTML(producto.imagen)}"
@@ -749,6 +931,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             actualizarControlesProducto();
 
+            reiniciarAnimacion(
+                contenidoModal.querySelector(".numero-cantidad"),
+                "pop"
+            );
+
             return;
 
         }
@@ -776,6 +963,36 @@ document.addEventListener("DOMContentLoaded", () => {
             const id = botonCarritoItem.dataset.id;
 
             const accion = botonCarritoItem.dataset.carritoAccion;
+
+            const item = botonCarritoItem.closest(".carrito-item");
+
+            const producto = obtenerProducto(id);
+
+            // Si el producto se va a quitar, primero sale con animación.
+
+            const seVaAQuitar =
+                accion === "eliminar" ||
+                (
+                    accion === "disminuir" &&
+                    producto &&
+                    producto.cantidad <= 1
+                );
+
+            if (seVaAQuitar && item && !reducirMovimiento) {
+
+                if (item.classList.contains("saliendo")) {
+                    return;
+                }
+
+                item.classList.add("saliendo");
+
+                setTimeout(() => {
+                    modificarCarrito(id, accion);
+                }, 280);
+
+                return;
+
+            }
 
             modificarCarrito(id, accion);
 
@@ -818,7 +1035,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     botonCarrito.addEventListener("click", () => {
 
-        renderizarCarrito();
+        renderizarCarrito(true);
 
         abrirModal();
 
@@ -870,6 +1087,56 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
     });
+
+
+    // ======================================
+    // APARICIÓN DE TARJETAS AL HACER SCROLL
+    // ======================================
+
+    if (!reducirMovimiento && "IntersectionObserver" in window) {
+
+        const observador = new IntersectionObserver(entradas => {
+
+            entradas.forEach(entrada => {
+
+                if (!entrada.isIntersecting) {
+                    return;
+                }
+
+                const tarjeta = entrada.target;
+
+                tarjeta.classList.remove("pre-reveal");
+
+                tarjeta.classList.add("visible");
+
+                observador.unobserve(tarjeta);
+
+            });
+
+        }, { threshold: 0.15 });
+
+        tarjetas.forEach(tarjeta => {
+
+            // Retraso escalonado según la posición dentro de la fila.
+
+            const hermanas = Array.from(
+                tarjeta.parentElement.children
+            );
+
+            const posicion = hermanas.indexOf(tarjeta) % 4;
+
+            tarjeta.style.setProperty(
+                "--retraso",
+                (posicion * 0.1) + "s"
+            );
+
+            tarjeta.classList.add("pre-reveal");
+
+            observador.observe(tarjeta);
+
+        });
+
+    }
 
 
     // ======================================

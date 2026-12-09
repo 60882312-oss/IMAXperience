@@ -1,0 +1,413 @@
+/* ==========================================
+   IMAXPERIENCE
+   ANIMACIONES - Alimentos y Bebidas
+   Archivo: animaciones.css
+   (cargar DESPUÉS de style2.css)
+   ========================================== */
+
+
+/* ENTRADA DEL BANNER */
+
+.banner-contenido > * {
+    animation: subirBanner 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+}
+
+.banner-contenido > :nth-child(1) { animation-delay: 0.1s; }
+.banner-contenido > :nth-child(2) { animation-delay: 0.25s; }
+.banner-contenido > :nth-child(3) { animation-delay: 0.4s; }
+.banner-contenido > :nth-child(4) { animation-delay: 0.55s; }
+
+@keyframes subirBanner {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ENTRADA DE TARJETAS AL HACER SCROLL */
+
+.producto.pre-reveal {
+    opacity: 0;
+}
+
+.producto.visible {
+    animation: entrarTarjeta 0.6s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+    animation-delay: var(--retraso, 0s);
+}
+
+@keyframes entrarTarjeta {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* BRILLO EN LA ETIQUETA "FAVORITO" */
+
+.etiqueta-producto {
+    animation: brilloEtiqueta 2.5s ease-in-out infinite;
+}
+
+@keyframes brilloEtiqueta {
+    0%, 100% {
+        box-shadow: 0 0 0 rgba(229, 9, 20, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 14px rgba(229, 9, 20, 0.8);
+    }
+}
+
+
+/* BOTÓN FLOTANTE DEL CARRITO */
+
+.carrito-flotante.rebote {
+    animation: reboteCarrito 0.55s ease;
+}
+
+@keyframes reboteCarrito {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.25) rotate(-8deg); }
+    60%  { transform: scale(0.95) rotate(5deg); }
+    100% { transform: scale(1); }
+}
+
+.carrito-contador.pulso {
+    animation: pulsoContador 0.45s ease;
+}
+
+@keyframes pulsoContador {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.6); }
+    100% { transform: scale(1); }
+}
+
+/* Onda suave cuando el carrito tiene productos */
+
+.carrito-flotante.con-productos::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border: 2px solid #e50914;
+    border-radius: 50%;
+
+    pointer-events: none;
+
+    animation: ondaCarrito 2s ease-out infinite;
+}
+
+@keyframes ondaCarrito {
+    from {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+
+    to {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+
+/* PRODUCTO QUE VUELA HACIA EL CARRITO */
+
+.producto-volador {
+    position: fixed;
+    z-index: 10000;
+
+    object-fit: cover;
+    border-radius: 12px;
+
+    pointer-events: none;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+
+/* MENSAJE EMERGENTE (TOAST) */
+
+.toast-carrito {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+
+    z-index: 10001;
+
+    max-width: calc(100% - 40px);
+    padding: 13px 22px;
+
+    background: #22211e;
+    color: white;
+
+    border: 1px solid #e50914;
+    border-radius: 30px;
+
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+
+    opacity: 0;
+    transform: translate(-50%, 30px);
+    pointer-events: none;
+
+    transition: opacity 0.3s ease,
+                transform 0.3s ease;
+}
+
+.toast-carrito.mostrar {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* NÚMERO DE CANTIDAD DEL MODAL */
+
+.numero-cantidad.pop {
+    animation: popNumero 0.25s ease;
+}
+
+@keyframes popNumero {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+
+/* SELECTOR DE SEDE CON ERROR */
+
+.modal-select.error {
+    border-color: #e50914;
+    animation: sacudir 0.4s ease;
+}
+
+@keyframes sacudir {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-7px); }
+    40%      { transform: translateX(7px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+}
+
+
+/* PRODUCTOS DENTRO DEL CARRITO */
+
+.carrito-lista.animar .carrito-item {
+    animation: entrarItem 0.35s ease backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes entrarItem {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.carrito-item.saliendo {
+    animation: salirItem 0.28s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes salirItem {
+    to {
+        opacity: 0;
+        transform: translateX(60px);
+    }
+}
+
+
+/* BOTONES CON BRILLO */
+
+.boton-principal {
+    position: relative;
+    overflow: hidden;
+
+    transition: background 0.2s,
+                transform 0.15s;
+}
+
+.boton-principal::after {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: -75%;
+
+    width: 50%;
+    height: 100%;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+
+    pointer-events: none;
+}
+
+.boton-principal:hover:not(:disabled)::after {
+    left: 130%;
+}
+
+.boton-principal:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+
+/* ==========================================
+   COMPROBANTE: FORMULARIO Y CONFIRMACIÓN
+   ========================================== */
+
+.pedido-resumen {
+    list-style: none;
+
+    margin-bottom: 22px;
+    padding: 10px 15px;
+
+    background: #151515;
+    border-radius: 8px;
+}
+
+.pedido-resumen li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 8px 0;
+
+    color: #ddd;
+    font-size: 12px;
+
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.pedido-resumen li:last-child {
+    border-bottom: none;
+}
+
+.pedido-resumen li span:last-child {
+    color: white;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.pedido-error {
+    min-height: 16px;
+    margin-bottom: 14px;
+
+    color: #ff6666;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.boton-enlace {
+    display: block;
+
+    text-align: center;
+    text-decoration: none;
+}
+
+.boton-vaciar.boton-secundario {
+    color: #ccc;
+    border-color: #444;
+}
+
+.boton-vaciar.boton-secundario:hover {
+    background: #2a2a2a;
+}
+
+.pedido-exito {
+    text-align: center;
+    padding: 10px 0 5px;
+}
+
+.pedido-exito-icono {
+    width: 70px;
+    height: 70px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e50914;
+    color: white;
+
+    border-radius: 50%;
+    font-size: 34px;
+
+    animation: aparecerCheck 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes aparecerCheck {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.pedido-codigo {
+    display: inline-block;
+
+    margin: 6px 0 22px;
+    padding: 10px 18px;
+
+    background: #151515;
+    color: white;
+
+    border: 1px dashed #e50914;
+    border-radius: 6px;
+
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+
+/* ACCESIBILIDAD: SIN MOVIMIENTO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .producto.pre-reveal {
+        opacity: 1;
+    }
+
+    .producto.visible,
+    .banner-contenido > *,
+    .etiqueta-producto,
+    .carrito-flotante.con-productos::before {
+        animation: none !important;
+    }
+
+}

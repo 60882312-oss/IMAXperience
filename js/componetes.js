@@ -107,6 +107,6 @@ function configurarSedes() {
 // CARGAR NAVBAR Y FOOTER
 // =====================================
 
-cargarComponente("navbar", "./components/navbar.html");
+cargarComponente("navbar", "/components/navbar.html");
 
-cargarComponente("footer", "./components/footer.html");
+cargarComponente("footer", "/components/footer.html");
