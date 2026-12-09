@@ -481,112 +481,63 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnContinuar.addEventListener("click", () => {
 
-        if (seleccionadas.size === 0) {
+    if (seleccionadas.size === 0) {
+        mensaje.textContent =
+            "Selecciona al menos una butaca para continuar.";
+        return;
+    }
 
-            mensaje.textContent =
-                "Selecciona al menos una butaca para continuar.";
+    // Ordenar las butacas seleccionadas.
+    const butacas = [...seleccionadas].sort((a, b) => {
 
-            return;
+        const filaA = a.charAt(0);
+        const filaB = b.charAt(0);
 
+        if (filaA !== filaB) {
+            return filaA.localeCompare(filaB);
         }
 
-
-        // ORDENAR BUTACAS
-        const butacas = [...seleccionadas].sort((a, b) => {
-
-            const filaA = a.charAt(0);
-
-            const filaB = b.charAt(0);
-
-            if (filaA !== filaB) {
-
-                return filaA.localeCompare(filaB);
-
-            }
-
-            return Number(a.slice(1)) -
-                Number(b.slice(1));
-
-        });
-
-
-        // DATOS DE LAS BUTACAS
-        const datosButacas = {
-
-            butacas: butacas,
-
-            cantidad: butacas.length,
-
-            precioUnitario: PRECIO_GENERAL,
-
-            total:
-                butacas.length * PRECIO_GENERAL,
-
-            categoria: "General"
-
-        };
-
-
-        // GUARDAR BUTACAS
-        sessionStorage.setItem(
-            "butacasSeleccionadas",
-            JSON.stringify(datosButacas)
-        );
-
-
-        // ACTUALIZAR COMPRA COMPLETA
-        const compraActualizada = {
-
-            ...compra,
-
-            butacas: datosButacas.butacas,
-
-            cantidadButacas: datosButacas.cantidad,
-
-            precioUnitario: datosButacas.precioUnitario,
-
-            total: datosButacas.total,
-
-            categoriaButacas: datosButacas.categoria
-
-        };
-
-
-        // GUARDAR COMPRA
-        sessionStorage.setItem(
-            "compraSeleccionada",
-            JSON.stringify(compraActualizada)
-        );
-
-
-        // MENSAJE DE CONFIRMACION
-        mensaje.textContent =
-            `¡Listo! Seleccionaste ${butacas.length} butaca(s).`;
-
-
-        console.log(
-            "Compra con butacas:",
-            compraActualizada
-        );
-
-
-        // CONFIRMACION TEMPORAL
-        alert(
-            "¡Butacas seleccionadas correctamente!\n\n" +
-
-            "Butacas: " +
-            butacas.join(", ") +
-
-            "\nCantidad: " +
-            butacas.length +
-
-            "\nTotal: S/ " +
-            datosButacas.total.toFixed(2) +
-
-            "\n\nLa selección quedó guardada."
-        );
-
+        return Number(a.slice(1)) - Number(b.slice(1));
     });
+
+    // Preparar los datos de las butacas.
+    const datosButacas = {
+        butacas: butacas,
+        cantidad: butacas.length,
+        precioUnitario: PRECIO_GENERAL,
+        total: butacas.length * PRECIO_GENERAL,
+        categoria: "General"
+    };
+
+    // Guardar las butacas seleccionadas.
+    sessionStorage.setItem(
+        "butacasSeleccionadas",
+        JSON.stringify(datosButacas)
+    );
+
+    // Actualizar la compra completa.
+    const compraActualizada = {
+        ...compra,
+        butacas: datosButacas.butacas,
+        cantidadButacas: datosButacas.cantidad,
+        precioUnitario: datosButacas.precioUnitario,
+        total: datosButacas.total,
+        categoriaButacas: datosButacas.categoria
+    };
+
+    // Guardar la compra.
+    sessionStorage.setItem(
+        "compraSeleccionada",
+        JSON.stringify(compraActualizada)
+    );
+
+    console.log("Compra con butacas:", compraActualizada);
+
+    // Ir al formulario de datos del comprador.
+    window.location.href = "datos-comprador.html";
+
+});
+
 
 
     // =================================================
