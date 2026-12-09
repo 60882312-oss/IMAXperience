@@ -1,4 +1,3 @@
-
 // ================================================
 // IMAXPERIENCE - DATOS DEL COMPRADOR
 // Conexión con backend, envío de reserva y QR
@@ -101,18 +100,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         contenedorQR.innerHTML = "";
 
-        const contenidoQR = [
-            "IMAXPERIENCE",
-            `Reserva: ${codigo}`,
-            `Comprador: ${datos.nombre}`,
-            `Pelicula: ${pelicula}`,
-            `Sede: ${sede}`,
-            `Fecha: ${fecha}`,
-            `Horario: ${horario}`,
-            `Butacas: ${butacas.join(", ")}`,
-            `Cantidad: ${cantidad}`,
-            `Total: S/ ${total.toFixed(2)}`
-        ].join("\n");
+        // CORREGIDO: el QR solo lleva el código de reserva (corto).
+        // Antes llevaba todos los datos y la librería daba
+        // "code length overflow".
+        const contenidoQR = codigo;
 
         new QRCode(contenedorQR, {
             text: contenidoQR,
