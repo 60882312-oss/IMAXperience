@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("resumen-horario").textContent = horario;
     document.getElementById("resumen-butacas").textContent = butacas.join(", ");
     document.getElementById("resumen-cantidad").textContent = cantidad;
+
     document.getElementById("resumen-total").textContent =
         `S/ ${total.toFixed(2)}`;
 
@@ -68,6 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------------------
 
     function generarCodigoReserva() {
+
         if (window.crypto && crypto.randomUUID) {
             return "IMAX-" + crypto.randomUUID()
                 .replaceAll("-", "")
@@ -84,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------------------
 
     function completarDatosEmail(codigo) {
+
         document.getElementById("codigo-reserva-email").value = codigo;
         document.getElementById("email-pelicula").value = pelicula;
         document.getElementById("email-sede").value = sede;
@@ -91,12 +94,13 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("email-horario").value = horario;
         document.getElementById("email-butacas").value = butacas.join(", ");
         document.getElementById("email-cantidad").value = cantidad;
+
         document.getElementById("email-total").value =
             `S/ ${total.toFixed(2)}`;
     }
 
     // --------------------------------------------
-    // CREAR EL QR Y CONVERTIRLO EN PNG
+    // GENERAR EL QR Y CONVERTIRLO EN PNG
     // --------------------------------------------
 
     function generarQR(codigo) {
@@ -128,35 +132,72 @@ document.addEventListener("DOMContentLoaded", () => {
                     correctLevel: QRCode.CorrectLevel.H
                 });
 
-                // La librería crea el canvas del código QR.
-                const canvas = contenedorQR.querySelector("canvas");
+                // Esperar a que la librería genere el QR.
 
-                if (!canvas) {
-                    reject(new Error("No se pudo crear la imagen QR."));
-                    return;
-                }
+                setTimeout(() => {
 
-                canvas.toBlob((blob) => {
+                    const canvas = contenedorQR.querySelector("canvas");
 
-                    if (!blob) {
-                        reject(new Error("No se pudo convertir el QR a PNG."));
+                    if (canvas) {
+
+                        canvas.toBlob(blob => {
+
+                            if (!blob) {
+                                reject(new Error("No se pudo crear el PNG."));
+                                return;
+                            }
+
+                            const archivo = new File(
+                                [blob],
+                                `${codigo}.png`,
+                                { type: "image/png" }
+                            );
+
+                            resolve(archivo);
+
+                        }, "image/png");
+
                         return;
                     }
 
-                    const archivo = new File(
-                        [blob],
-                        `${codigo}.png`,
-                        { type: "image/png" }
-                    );
+                    // Alternativa si la librería genera una imagen.
 
-                    resolve(archivo);
+                    const imagen = contenedorQR.querySelector("img");
 
-                }, "image/png");
+                    if (imagen && imagen.src) {
+
+                        fetch(imagen.src)
+                            .then(respuesta => {
+
+                                if (!respuesta.ok) {
+                                    throw new Error("No se pudo obtener la imagen QR.");
+                                }
+
+                                return respuesta.blob();
+                            })
+                            .then(blob => {
+
+                                const archivo = new File(
+                                    [blob],
+                                    `${codigo}.png`,
+                                    { type: "image/png" }
+                                );
+
+                                resolve(archivo);
+                            })
+                            .catch(reject);
+
+                    } else {
+
+                        reject(new Error("No se encontró la imagen del QR."));
+                    }
+
+                }, 100);
 
             } catch (error) {
+
                 reject(error);
             }
-
         });
     }
 
@@ -175,27 +216,45 @@ document.addEventListener("DOMContentLoaded", () => {
         const telefono = document.getElementById("telefono").value.trim();
         const dni = document.getElementById("dni").value.trim();
 
+        // Validar campos.
+
         if (!nombre || !correo || !telefono || !dni) {
+
             mensajeFormulario.textContent =
                 "Completa todos los campos antes de continuar.";
+
             return;
         }
+
+        // Validar celular.
 
         if (!/^[0-9]{9}$/.test(telefono)) {
+
             mensajeFormulario.textContent =
                 "El celular debe tener exactamente 9 dígitos.";
+
             return;
         }
+
+        // Validar DNI.
 
         if (!/^[0-9]{8}$/.test(dni)) {
+
             mensajeFormulario.textContent =
                 "El DNI debe tener exactamente 8 dígitos.";
+
             return;
         }
 
+        // Comprobar que la librería QR esté cargada.
+
         if (typeof QRCode === "undefined") {
+
             mensajeFormulario.textContent =
                 "No se pudo cargar la herramienta para generar el QR.";
+
+            console.error("QRCode no está disponible.");
+
             return;
         }
 
@@ -204,21 +263,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
+            // Generar código único.
+
             const codigo = generarCodigoReserva();
 
             completarDatosEmail(codigo);
 
             document.getElementById("correo-respuesta").value = correo;
 
-            // Generar la imagen QR.
+            // Generar imagen QR.
+
             const archivo = await generarQR(codigo);
 
-            // Convertir la imagen en un archivo adjunto del formulario.
+            // Adjuntar el PNG al formulario.
+
             const transferencia = new DataTransfer();
+
             transferencia.items.add(archivo);
+
             archivoQR.files = transferencia.files;
 
-            // Guardar la reserva de demostración en esta sesión.
+            // Guardar reserva en la sesión.
+
             const reserva = {
                 codigo: codigo,
                 nombre: nombre,
@@ -237,14 +303,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 JSON.stringify(reserva)
             );
 
+            // Mostrar código de reserva.
+
             document.getElementById("codigo-visible").textContent =
                 `Código de reserva: ${codigo}`;
 
             mensajeQR.textContent = "¡Tu QR está listo!";
 
-            // Envío normal multipart a FormSubmit.
-            // Así se adjunta el PNG al correo.
+            // Enviar formulario a FormSubmit.
+
             botonFinalizar.textContent = "Enviando...";
+
             HTMLFormElement.prototype.submit.call(formulario);
 
         } catch (error) {
@@ -255,6 +324,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Ocurrió un error al generar el QR. Inténtalo nuevamente.";
 
             botonFinalizar.disabled = false;
+
             botonFinalizar.textContent = "Generar entrada y enviar";
         }
 
