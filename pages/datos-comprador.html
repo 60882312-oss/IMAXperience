@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Datos del comprador | IMAXperience</title>
-    <link rel="icon" type="image/png"href="https://cdn-icons-png.flaticon.com/512/12941/12941000.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/12941/12941000.png">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/datos-comprador.css">
 </head>
@@ -25,35 +25,44 @@
         <section class="resumen-compra">
             <h3>Resumen de tu compra</h3>
 
-            <div class="resumen-contenido">
-                <p><strong>Película:</strong>
-                    <span id="resumen-pelicula">—</span>
-                </p>
+            <div class="resumen-layout">
 
-                <p><strong>Sede:</strong>
-                    <span id="resumen-sede">—</span>
-                </p>
+                <!-- PÓSTER DE LA PELÍCULA -->
+                <div class="resumen-poster" id="resumen-poster-contenedor" hidden>
+                    <img id="resumen-poster" src="" alt="Póster de la película">
+                </div>
 
-                <p><strong>Fecha:</strong>
-                    <span id="resumen-fecha">—</span>
-                </p>
+                <div class="resumen-contenido">
+                    <p><strong>Película:</strong>
+                        <span id="resumen-pelicula">—</span>
+                    </p>
 
-                <p><strong>Horario:</strong>
-                    <span id="resumen-horario">—</span>
-                </p>
+                    <p><strong>Sede:</strong>
+                        <span id="resumen-sede">—</span>
+                    </p>
 
-                <p><strong>Butacas:</strong>
-                    <span id="resumen-butacas">—</span>
-                </p>
+                    <p><strong>Fecha:</strong>
+                        <span id="resumen-fecha">—</span>
+                    </p>
 
-                <p><strong>Cantidad:</strong>
-                    <span id="resumen-cantidad">0</span>
-                </p>
+                    <p><strong>Horario:</strong>
+                        <span id="resumen-horario">—</span>
+                    </p>
 
-                <p class="total-resumen">
-                    <strong>Total:</strong>
-                    <span id="resumen-total">S/ 0.00</span>
-                </p>
+                    <p><strong>Butacas:</strong>
+                        <span id="resumen-butacas">—</span>
+                    </p>
+
+                    <p><strong>Cantidad:</strong>
+                        <span id="resumen-cantidad">0</span>
+                    </p>
+
+                    <p class="total-resumen">
+                        <strong>Total:</strong>
+                        <span id="resumen-total">S/ 0.00</span>
+                    </p>
+                </div>
+
             </div>
         </section>
 
@@ -166,7 +175,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
     <!-- Conexión con el backend -->
-    <script src="/js/datos-comprador.js?v=2"></script>
+    <script src="/js/datos-comprador.js?v=3"></script>
 
 </body>
 </html>

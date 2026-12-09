@@ -84,6 +84,43 @@ document.addEventListener("DOMContentLoaded", () => {
         : "Fecha no especificada";
 
     // ============================================
+    // MOSTRAR PÓSTER DE LA PELÍCULA
+    // ============================================
+
+    let peliculaGuardada = null;
+
+    try {
+        peliculaGuardada = JSON.parse(
+            sessionStorage.getItem("peliculaSeleccionada")
+        );
+
+    } catch (error) {
+        console.error("Error al recuperar la película:", error);
+    }
+
+    const posterContenedor =
+        document.getElementById("resumen-poster-contenedor");
+
+    const posterImagen = document.getElementById("resumen-poster");
+
+    if (posterContenedor && posterImagen && peliculaGuardada?.imagen) {
+
+        // Solo se muestra el póster cuando la imagen carga bien
+        posterImagen.addEventListener("load", () => {
+            posterContenedor.hidden = false;
+        });
+
+        posterImagen.addEventListener("error", () => {
+            posterContenedor.hidden = true;
+        });
+
+        posterImagen.alt =
+            `Póster de ${peliculaGuardada.titulo || pelicula}`;
+
+        posterImagen.src = peliculaGuardada.imagen;
+    }
+
+    // ============================================
     // MOSTRAR CÓDIGO QR
     // ============================================
 
@@ -342,6 +379,23 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarEnlaceCorreo(resultado.vistaPrevia);
 
             botonFinalizar.textContent = "Entrada generada";
+
+            // ====================================
+            // COMPRA TERMINADA: VOLVER AL INICIO
+            // ====================================
+
+            // Cambiar el enlace de abajo (no se toca el HTML)
+            const enlaceVolver = document.querySelector(".volver-link");
+
+            if (enlaceVolver) {
+                enlaceVolver.textContent = "Volver al inicio";
+                enlaceVolver.href = "/index.html";
+            }
+
+            // Borrar la compra guardada para que no se repita la reserva
+            sessionStorage.removeItem("compraSeleccionada");
+            sessionStorage.removeItem("butacasSeleccionadas");
+            sessionStorage.removeItem("peliculaSeleccionada");
 
             console.log("Reserva completada correctamente.");
 
