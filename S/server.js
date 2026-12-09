@@ -37,6 +37,7 @@ async function configurarCorreo() {
     console.log("------------------------------------");
     console.log("Usuario de prueba:", cuentaPrueba.user);
     console.log("Los correos serán simulados.");
+    console.log("------------------------------------");
 }
 
 // ================================================
@@ -54,6 +55,13 @@ app.get("/", (req, res) => {
 // ================================================
 
 app.post("/api/reservas", async (req, res) => {
+
+    // REGISTRO DE DEPURACIÓN
+    console.log("================================");
+    console.log("SOLICITUD RECIBIDA EN EL BACKEND");
+    console.log("Datos recibidos:", req.body);
+    console.log("================================");
+
     try {
         const {
             nombre,
@@ -69,7 +77,9 @@ app.post("/api/reservas", async (req, res) => {
             total
         } = req.body;
 
+        // ============================================
         // VALIDAR DATOS OBLIGATORIOS
+        // ============================================
 
         if (
             !nombre ||
@@ -84,40 +94,53 @@ app.post("/api/reservas", async (req, res) => {
             butacas.length === 0
         ) {
             return res.status(400).json({
+                exitoso: false,
                 error: "Faltan datos obligatorios de la reserva."
             });
         }
 
+        // ============================================
         // VALIDAR CORREO
+        // ============================================
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
             return res.status(400).json({
+                exitoso: false,
                 error: "El correo electrónico no es válido."
             });
         }
 
+        // ============================================
         // VALIDAR CELULAR
+        // ============================================
 
-        if (!/^[0-9]{9}$/.test(telefono)) {
+        if (!/^[0-9]{9}$/.test(String(telefono))) {
             return res.status(400).json({
+                exitoso: false,
                 error: "El celular debe tener 9 dígitos."
             });
         }
 
+        // ============================================
         // VALIDAR DNI
+        // ============================================
 
-        if (!/^[0-9]{8}$/.test(dni)) {
+        if (!/^[0-9]{8}$/.test(String(dni))) {
             return res.status(400).json({
+                exitoso: false,
                 error: "El DNI debe tener 8 dígitos."
             });
         }
 
+        // ============================================
         // VALIDAR TOTAL
+        // ============================================
 
         const totalNumerico = Number(total);
 
         if (!Number.isFinite(totalNumerico) || totalNumerico < 0) {
             return res.status(400).json({
+                exitoso: false,
                 error: "El total de la reserva no es válido."
             });
         }
@@ -164,6 +187,8 @@ app.post("/api/reservas", async (req, res) => {
         // ENVIAR CORREO DE PRUEBA
         // ============================================
 
+        console.log("Generando y enviando correo de prueba...");
+
         const info = await transporter.sendMail({
             from: '"IMAXperience" <reservas@imaxperience.com>',
             to: correo,
@@ -205,13 +230,13 @@ Adjuntamos tu código QR de entrada.
         });
 
         // ============================================
-        // MOSTRAR ENLACE DE VISTA PREVIA
+        // VISTA PREVIA DEL CORREO
         // ============================================
 
         const enlaceCorreo = nodemailer.getTestMessageUrl(info);
 
         console.log("------------------------------------");
-        console.log(" RESERVA GENERADA CORRECTAMENTE");
+        console.log("RESERVA GENERADA CORRECTAMENTE");
         console.log("------------------------------------");
         console.log("Código:", codigo);
         console.log("Destinatario de prueba:", correo);
@@ -231,9 +256,15 @@ Adjuntamos tu código QR de entrada.
         });
 
     } catch (error) {
-        console.error("Error en la reserva:", error);
+
+        console.error("------------------------------------");
+        console.error("ERROR EN LA RESERVA");
+        console.error("Mensaje:", error.message);
+        console.error("Detalle:", error);
+        console.error("------------------------------------");
 
         return res.status(500).json({
+            exitoso: false,
             error: "No se pudo generar o enviar la entrada.",
             detalle: error.message
         });
@@ -253,10 +284,11 @@ async function iniciarServidor() {
             console.log(" IMAXPERIENCE - BACKEND");
             console.log("------------------------------------");
             console.log(`Servidor activo en http://localhost:${PORT}`);
+            console.log("------------------------------------");
         });
 
     } catch (error) {
-        console.error("No se pudo iniciar el servidor:", error);
+        console.error("No se pudo iniciar el servidor:", error.message);
     }
 }
 
