@@ -26,12 +26,30 @@
             <h3>Resumen de tu compra</h3>
 
             <div class="resumen-contenido">
-                <p><strong>Película:</strong> <span id="resumen-pelicula">—</span></p>
-                <p><strong>Sede:</strong> <span id="resumen-sede">—</span></p>
-                <p><strong>Fecha:</strong> <span id="resumen-fecha">—</span></p>
-                <p><strong>Horario:</strong> <span id="resumen-horario">—</span></p>
-                <p><strong>Butacas:</strong> <span id="resumen-butacas">—</span></p>
-                <p><strong>Cantidad:</strong> <span id="resumen-cantidad">0</span></p>
+                <p><strong>Película:</strong>
+                    <span id="resumen-pelicula">—</span>
+                </p>
+
+                <p><strong>Sede:</strong>
+                    <span id="resumen-sede">—</span>
+                </p>
+
+                <p><strong>Fecha:</strong>
+                    <span id="resumen-fecha">—</span>
+                </p>
+
+                <p><strong>Horario:</strong>
+                    <span id="resumen-horario">—</span>
+                </p>
+
+                <p><strong>Butacas:</strong>
+                    <span id="resumen-butacas">—</span>
+                </p>
+
+                <p><strong>Cantidad:</strong>
+                    <span id="resumen-cantidad">0</span>
+                </p>
+
                 <p class="total-resumen">
                     <strong>Total:</strong>
                     <span id="resumen-total">S/ 0.00</span>
@@ -42,31 +60,11 @@
         <section class="formulario-seccion">
             <h3>Información personal</h3>
 
-            <form
-                id="formulario-comprador"
-                action="https://formsubmit.co/dolores92_342@vmail.lat"
-                method="POST"
-                enctype="multipart/form-data"
-            >
-
-                <input type="hidden" name="_subject"
-                    value="Nueva compra - IMAXperience">
-
-                <input type="hidden" name="_template" value="table">
-
-                <input type="hidden" name="_replyto" id="correo-respuesta">
-
-                <input type="hidden" name="codigo_reserva" id="codigo-reserva-email">
-                <input type="hidden" name="pelicula" id="email-pelicula">
-                <input type="hidden" name="sede" id="email-sede">
-                <input type="hidden" name="fecha" id="email-fecha">
-                <input type="hidden" name="horario" id="email-horario">
-                <input type="hidden" name="butacas" id="email-butacas">
-                <input type="hidden" name="cantidad" id="email-cantidad">
-                <input type="hidden" name="total" id="email-total">
+            <form id="formulario-comprador">
 
                 <div class="campo">
                     <label for="nombre">Nombre completo</label>
+
                     <input
                         type="text"
                         id="nombre"
@@ -79,10 +77,11 @@
 
                 <div class="campo">
                     <label for="correo">Correo electrónico</label>
+
                     <input
                         type="email"
                         id="correo"
-                        name="email"
+                        name="correo"
                         placeholder="ejemplo@correo.com"
                         autocomplete="email"
                         required
@@ -91,21 +90,25 @@
 
                 <div class="campo">
                     <label for="telefono">Número de celular</label>
+
                     <input
                         type="tel"
                         id="telefono"
                         name="telefono"
                         placeholder="Ej. 987654321"
                         autocomplete="tel"
+                        inputmode="numeric"
                         pattern="[0-9]{9}"
                         maxlength="9"
                         required
                     >
+
                     <small>Ingresa un número de 9 dígitos.</small>
                 </div>
 
                 <div class="campo">
                     <label for="dni">DNI</label>
+
                     <input
                         type="text"
                         id="dni"
@@ -116,34 +119,31 @@
                         maxlength="8"
                         required
                     >
+
                     <small>Ingresa los 8 dígitos de tu DNI.</small>
                 </div>
 
                 <div class="qr-seccion">
                     <h3>Tu entrada digital</h3>
+
                     <p>
                         Al completar el formulario se generará tu código QR
-                        de reserva.
+                        de reserva y se enviará a tu correo.
                     </p>
 
                     <div id="contenedor-qr">
                         <span id="mensaje-qr">
-                            El código QR aparecerá aquí.
+                            El código QR aparecerá aquí después de confirmar la compra.
                         </span>
                     </div>
 
                     <p id="codigo-visible" class="codigo-visible"></p>
                 </div>
 
-                <input
-                    type="file"
-                    id="archivo-qr"
-                    name="codigo_qr"
-                    accept="image/png"
-                    hidden
-                >
-
-                <p id="mensaje-formulario" role="status"></p>
+                <p id="mensaje-formulario"
+                    role="status"
+                    aria-live="polite">
+                </p>
 
                 <button type="submit" id="btn-finalizar">
                     Generar entrada y enviar
@@ -162,9 +162,10 @@
 
     <script src="/js/componetes.js"></script>
 
-    <!-- Librería para generar códigos QR -->
+    <!-- Librería para mostrar el QR -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
+    <!-- Conexión con el backend -->
     <script src="/js/datos-comprador.js"></script>
 
 </body>

@@ -1,21 +1,22 @@
 
 // ================================================
 // IMAXPERIENCE - DATOS DEL COMPRADOR
-// Generación de reserva y código QR
+// Envío al backend y generación del código QR
 // ================================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    const API_URL = "http://localhost:3000/api/reservas";
+
     const formulario = document.getElementById("formulario-comprador");
     const contenedorQR = document.getElementById("contenedor-qr");
-    const mensajeQR = document.getElementById("mensaje-qr");
     const mensajeFormulario = document.getElementById("mensaje-formulario");
     const botonFinalizar = document.getElementById("btn-finalizar");
-    const archivoQR = document.getElementById("archivo-qr");
+    const codigoVisible = document.getElementById("codigo-visible");
 
-    // --------------------------------------------
-    // RECUPERAR INFORMACIÓN DE LA COMPRA
-    // --------------------------------------------
+    // ============================================
+    // RECUPERAR DATOS DE LA COMPRA
+    // ============================================
 
     let compra = {};
 
@@ -23,11 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
         compra = JSON.parse(
             sessionStorage.getItem("compraSeleccionada")
         ) || {};
+
     } catch (error) {
-        console.error("No se pudo recuperar la compra:", error);
+        console.error("Error al recuperar la compra:", error);
     }
 
-    if (!compra.butacas || compra.butacas.length === 0) {
+    if (!Array.isArray(compra.butacas) || compra.butacas.length === 0) {
+
         mensajeFormulario.textContent =
             "No encontramos butacas seleccionadas. Regresa a la selección.";
 
@@ -38,172 +41,76 @@ document.addEventListener("DOMContentLoaded", () => {
     const pelicula = compra.pelicula || "Película no especificada";
     const sede = compra.sede || "Sede no especificada";
     const horario = compra.horario || "Horario no especificado";
-    const fecha = compra.fecha || "Fecha no especificada";
+    const fecha = compra.fecha || "";
+
     const butacas = compra.butacas;
-    const cantidad = compra.cantidadButacas || butacas.length;
+    const cantidad = Number(compra.cantidadButacas || butacas.length);
     const total = Number(compra.total || 0);
 
-    // --------------------------------------------
-    // MOSTRAR RESUMEN DE LA COMPRA
-    // --------------------------------------------
+    // ============================================
+    // MOSTRAR RESUMEN DE COMPRA
+    // ============================================
 
     document.getElementById("resumen-pelicula").textContent = pelicula;
     document.getElementById("resumen-sede").textContent = sede;
     document.getElementById("resumen-horario").textContent = horario;
     document.getElementById("resumen-butacas").textContent = butacas.join(", ");
+
     document.getElementById("resumen-cantidad").textContent = cantidad;
 
     document.getElementById("resumen-total").textContent =
         `S/ ${total.toFixed(2)}`;
 
     document.getElementById("resumen-fecha").textContent = fecha
-        ? new Date(fecha + "T12:00:00").toLocaleDateString("es-PE", {
+        ? new Date(`${fecha}T12:00:00`).toLocaleDateString("es-PE", {
             day: "2-digit",
             month: "long",
             year: "numeric"
         })
         : "Fecha no especificada";
 
-    // --------------------------------------------
-    // GENERAR CÓDIGO ÚNICO DE RESERVA
-    // --------------------------------------------
+    // ============================================
+    // GENERAR Y MOSTRAR QR
+    // ============================================
 
-    function generarCodigoReserva() {
+    function mostrarQR(codigo, datos) {
 
-        if (window.crypto && crypto.randomUUID) {
-            return "IMAX-" + crypto.randomUUID()
-                .replaceAll("-", "")
-                .substring(0, 12)
-                .toUpperCase();
+        if (typeof QRCode === "undefined") {
+
+            contenedorQR.textContent =
+                "La reserva fue enviada, pero no se pudo mostrar el QR.";
+
+            return;
         }
 
-        return "IMAX-" + Date.now().toString(36).toUpperCase()
-            + Math.random().toString(36).substring(2, 6).toUpperCase();
-    }
+        contenedorQR.innerHTML = "";
 
-    // --------------------------------------------
-    // PREPARAR LOS DATOS QUE SE ENVIARÁN POR EMAIL
-    // --------------------------------------------
+        const contenidoQR = [
+            "IMAXPERIENCE",
+            `Reserva: ${codigo}`,
+            `Comprador: ${datos.nombre}`,
+            `Pelicula: ${pelicula}`,
+            `Sede: ${sede}`,
+            `Fecha: ${fecha}`,
+            `Horario: ${horario}`,
+            `Butacas: ${butacas.join(", ")}`,
+            `Cantidad: ${cantidad}`,
+            `Total: S/ ${total.toFixed(2)}`
+        ].join("\n");
 
-    function completarDatosEmail(codigo) {
-
-        document.getElementById("codigo-reserva-email").value = codigo;
-        document.getElementById("email-pelicula").value = pelicula;
-        document.getElementById("email-sede").value = sede;
-        document.getElementById("email-fecha").value = fecha;
-        document.getElementById("email-horario").value = horario;
-        document.getElementById("email-butacas").value = butacas.join(", ");
-        document.getElementById("email-cantidad").value = cantidad;
-
-        document.getElementById("email-total").value =
-            `S/ ${total.toFixed(2)}`;
-    }
-
-    // --------------------------------------------
-    // GENERAR EL QR Y CONVERTIRLO EN PNG
-    // --------------------------------------------
-
-    function generarQR(codigo) {
-
-        return new Promise((resolve, reject) => {
-
-            contenedorQR.innerHTML = "";
-
-            const contenidoQR = [
-                "IMAXPERIENCE",
-                `Reserva: ${codigo}`,
-                `Pelicula: ${pelicula}`,
-                `Sede: ${sede}`,
-                `Fecha: ${fecha}`,
-                `Horario: ${horario}`,
-                `Butacas: ${butacas.join(", ")}`,
-                `Cantidad: ${cantidad}`,
-                `Total: S/ ${total.toFixed(2)}`
-            ].join("\n");
-
-            try {
-
-                new QRCode(contenedorQR, {
-                    text: contenidoQR,
-                    width: 200,
-                    height: 200,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-
-                // Esperar a que la librería genere el QR.
-
-                setTimeout(() => {
-
-                    const canvas = contenedorQR.querySelector("canvas");
-
-                    if (canvas) {
-
-                        canvas.toBlob(blob => {
-
-                            if (!blob) {
-                                reject(new Error("No se pudo crear el PNG."));
-                                return;
-                            }
-
-                            const archivo = new File(
-                                [blob],
-                                `${codigo}.png`,
-                                { type: "image/png" }
-                            );
-
-                            resolve(archivo);
-
-                        }, "image/png");
-
-                        return;
-                    }
-
-                    // Alternativa si la librería genera una imagen.
-
-                    const imagen = contenedorQR.querySelector("img");
-
-                    if (imagen && imagen.src) {
-
-                        fetch(imagen.src)
-                            .then(respuesta => {
-
-                                if (!respuesta.ok) {
-                                    throw new Error("No se pudo obtener la imagen QR.");
-                                }
-
-                                return respuesta.blob();
-                            })
-                            .then(blob => {
-
-                                const archivo = new File(
-                                    [blob],
-                                    `${codigo}.png`,
-                                    { type: "image/png" }
-                                );
-
-                                resolve(archivo);
-                            })
-                            .catch(reject);
-
-                    } else {
-
-                        reject(new Error("No se encontró la imagen del QR."));
-                    }
-
-                }, 100);
-
-            } catch (error) {
-
-                reject(error);
-            }
+        new QRCode(contenedorQR, {
+            text: contenidoQR,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
         });
     }
 
-    // --------------------------------------------
-    // VALIDAR Y ENVIAR FORMULARIO
-    // --------------------------------------------
+    // ============================================
+    // ENVIAR RESERVA AL BACKEND
+    // ============================================
 
     formulario.addEventListener("submit", async (evento) => {
 
@@ -211,24 +118,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mensajeFormulario.textContent = "";
 
-        const nombre = document.getElementById("nombre").value.trim();
-        const correo = document.getElementById("correo").value.trim();
-        const telefono = document.getElementById("telefono").value.trim();
-        const dni = document.getElementById("dni").value.trim();
+        if (!formulario.reportValidity()) return;
 
-        // Validar campos.
+        const datos = {
 
-        if (!nombre || !correo || !telefono || !dni) {
+            nombre: document.getElementById("nombre").value.trim(),
 
-            mensajeFormulario.textContent =
-                "Completa todos los campos antes de continuar.";
+            correo: document.getElementById("correo").value.trim(),
 
-            return;
-        }
+            telefono: document.getElementById("telefono").value.trim(),
 
-        // Validar celular.
+            dni: document.getElementById("dni").value.trim(),
 
-        if (!/^[0-9]{9}$/.test(telefono)) {
+            pelicula,
+            sede,
+            fecha,
+            horario,
+            butacas,
+            cantidad,
+            total
+        };
+
+        // Validar celular
+
+        if (!/^[0-9]{9}$/.test(datos.telefono)) {
 
             mensajeFormulario.textContent =
                 "El celular debe tener exactamente 9 dígitos.";
@@ -236,9 +149,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Validar DNI.
+        // Validar DNI
 
-        if (!/^[0-9]{8}$/.test(dni)) {
+        if (!/^[0-9]{8}$/.test(datos.dni)) {
 
             mensajeFormulario.textContent =
                 "El DNI debe tener exactamente 8 dígitos.";
@@ -246,55 +159,68 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Comprobar que la librería QR esté cargada.
+        // Validar correo
 
-        if (typeof QRCode === "undefined") {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
 
             mensajeFormulario.textContent =
-                "No se pudo cargar la herramienta para generar el QR.";
-
-            console.error("QRCode no está disponible.");
+                "Ingresa un correo electrónico válido.";
 
             return;
         }
 
         botonFinalizar.disabled = true;
-        botonFinalizar.textContent = "Generando tu entrada...";
+        botonFinalizar.textContent = "Enviando reserva...";
 
         try {
 
-            // Generar código único.
+            // Enviar información al servidor
 
-            const codigo = generarCodigoReserva();
+            const respuesta = await fetch(API_URL, {
 
-            completarDatosEmail(codigo);
+                method: "POST",
 
-            document.getElementById("correo-respuesta").value = correo;
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-            // Generar imagen QR.
+                body: JSON.stringify(datos)
 
-            const archivo = await generarQR(codigo);
+            });
 
-            // Adjuntar el PNG al formulario.
+            const resultado = await respuesta.json().catch(() => ({}));
 
-            const transferencia = new DataTransfer();
+            if (!respuesta.ok) {
 
-            transferencia.items.add(archivo);
+                throw new Error(
+                    resultado.error || "No se pudo procesar la reserva."
+                );
+            }
 
-            archivoQR.files = transferencia.files;
+            const codigo = resultado.codigo;
 
-            // Guardar reserva en la sesión.
+            if (!codigo) {
+
+                throw new Error(
+                    "El servidor no devolvió el código de reserva."
+                );
+            }
+
+            // Guardar reserva en sesión
 
             const reserva = {
-                codigo: codigo,
-                nombre: nombre,
-                pelicula: pelicula,
-                sede: sede,
-                fecha: fecha,
-                horario: horario,
-                butacas: butacas,
-                cantidad: cantidad,
-                total: total,
+
+                codigo,
+                nombre: datos.nombre,
+                correo: datos.correo,
+                pelicula,
+                sede,
+                fecha,
+                horario,
+                butacas,
+                cantidad,
+                total,
+
                 fechaGeneracion: new Date().toISOString()
             };
 
@@ -303,29 +229,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 JSON.stringify(reserva)
             );
 
-            // Mostrar código de reserva.
+            // Mostrar QR y código
 
-            document.getElementById("codigo-visible").textContent =
+            mostrarQR(codigo, datos);
+
+            codigoVisible.textContent =
                 `Código de reserva: ${codigo}`;
 
-            mensajeQR.textContent = "¡Tu QR está listo!";
+            mensajeFormulario.textContent =
+                "¡Reserva procesada! Tu entrada QR fue enviada al correo.";
 
-            // Enviar formulario a FormSubmit.
+            mensajeFormulario.style.color = "green";
 
-            botonFinalizar.textContent = "Enviando...";
-
-            HTMLFormElement.prototype.submit.call(formulario);
+            botonFinalizar.textContent = "Entrada enviada";
 
         } catch (error) {
 
-            console.error("Error al generar la entrada:", error);
+            console.error("Error al enviar la reserva:", error);
 
             mensajeFormulario.textContent =
-                "Ocurrió un error al generar el QR. Inténtalo nuevamente.";
+                error.message === "Failed to fetch"
+                    ? "No se pudo conectar con el servidor. Comprueba que node server.js siga ejecutándose."
+                    : error.message;
+
+            mensajeFormulario.style.color = "red";
 
             botonFinalizar.disabled = false;
 
-            botonFinalizar.textContent = "Generar entrada y enviar";
+            botonFinalizar.textContent =
+                "Generar entrada y enviar";
         }
 
     });
